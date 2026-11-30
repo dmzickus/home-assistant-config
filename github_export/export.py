@@ -31,8 +31,9 @@ STORAGE = {  # .storage file -> repo path (UI-managed config, JSON)
 }
 
 # ---------------------------------------------------------------- scrubbing
-SECRET_KEYS = re.compile(r"(webhook_id|token|password|passwd|api_?key|secret|client_secret|access_key|"
-                         r"latitude|longitude|elevation|radius)", re.I)
+# exact key names only (fullmatch), so e.g. border-radius or a room_token variable are left alone
+SECRET_KEYS = re.compile(r"(?:access_|refresh_|api_|auth_)?token|webhook_id|password|passwd|api_?key|"
+                         r"(?:client_)?secret|access_key|latitude|longitude|elevation", re.I)
 YAML_KV = re.compile(r"^(\s*-?\s*)(['\"]?)([A-Za-z0-9_]+)\2(\s*:\s*)(.+?)\s*$")
 URL_CREDS = re.compile(r"(https?://)[^/\s:@'\"]+:[^/\s@'\"]+@")
 URL_TOKEN = re.compile(r"([?&](?:token|access_token|api_key|key|auth)=)[^&\s'\"]+", re.I)
@@ -42,7 +43,7 @@ def scrub_text(text):
     out = []
     for line in text.splitlines():
         m = YAML_KV.match(line)
-        if m and SECRET_KEYS.search(m.group(3)) and not m.group(5).startswith(("!secret", "{{", "!input")) \
+        if m and SECRET_KEYS.fullmatch(m.group(3)) and not m.group(5).startswith(("!secret", "{{", "!input")) \
                 and m.group(5) not in ("|", ">", "|-", ">-"):
             line = f"{m.group(1)}{m.group(2)}{m.group(3)}{m.group(2)}{m.group(4)}REDACTED"
         line = URL_CREDS.sub(r"\1REDACTED@", line)
@@ -53,7 +54,7 @@ def scrub_text(text):
 
 def scrub_json(obj):
     if isinstance(obj, dict):
-        return {k: ("REDACTED" if SECRET_KEYS.search(k) and isinstance(v, (str, int, float)) and v != ""
+        return {k: ("REDACTED" if SECRET_KEYS.fullmatch(k) and isinstance(v, (str, int, float)) and v != ""
                     else scrub_json(v)) for k, v in obj.items()}
     if isinstance(obj, list):
         return [scrub_json(v) for v in obj]

@@ -1466,7 +1466,7 @@
   - variables:
       obj: '{{ trigger.entity_id[10:] }}'
   - variables:
-      room_token: REDACTED
+      room_token: '{{ obj.rsplit(''_'', 1)[0] }}'
   - variables:
       effect: '{{ obj.rsplit(''_'', 1)[1] | title }}'
   - variables:
@@ -1685,3 +1685,14 @@
     act: '{{ (trigger.json if trigger.json is mapping else {}).get(''action'', '''')
       }}'
     req: '{{ trigger.json if trigger.json is mapping else {} }}'
+- id: '1796055457704'
+  alias: GitHub Config Export (nightly)
+  description: 'Exports automations, scripts, dashboards and helpers to github.com/dmzickus/home-assistant-config
+    (secrets stripped). Script: /config/github_export/export.py'
+  triggers:
+  - at: 03:30:00
+    trigger: time
+  conditions: []
+  actions:
+  - action: shell_command.github_export
+  mode: single
