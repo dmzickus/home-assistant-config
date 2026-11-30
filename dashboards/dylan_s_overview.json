@@ -1,0 +1,1555 @@
+{
+  "views": [
+    {
+      "title": "Home",
+      "sections": [
+        {
+          "type": "grid",
+          "column_span": 4,
+          "cards": [
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "{% set h = now().hour %}Good {{ 'morning' if h < 12 else 'afternoon' if h < 18 else 'evening' }}, Dylan",
+              "secondary": "{{ states('sensor.dylan_s_temperature') | float(0) | round(0) | int }}°F · {{ states('sensor.dylan_s_humidity') | float(0) | round(0) | int }}% humidity · {{ states.light | selectattr('state','eq','on') | rejectattr('attributes.entity_id','defined') | rejectattr('entity_id','search','humidifier') | list | count }} lights on at home",
+              "icon": "mdi:shield-crown",
+              "icon_color": "{% set h = now().hour %}{{ 'amber' if 6 <= h < 18 else 'deep-purple' }}",
+              "fill_container": true,
+              "multiline_secondary": true,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "alignment": "center",
+              "chips": [
+                {
+                  "type": "weather",
+                  "entity": "weather.forecast_home",
+                  "show_conditions": true,
+                  "show_temperature": true
+                },
+                {
+                  "type": "template",
+                  "icon": "{{ 'mdi:account' if is_state('binary_sensor.tze200_ya4ft0w4_ts0601','on') else 'mdi:account-off-outline' }}",
+                  "icon_color": "{{ 'green' if is_state('binary_sensor.tze200_ya4ft0w4_ts0601','on') else 'grey' }}",
+                  "content": "{{ 'Occupied' if is_state('binary_sensor.tze200_ya4ft0w4_ts0601','on') else 'Empty' }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "entity": "binary_sensor.tze200_ya4ft0w4_ts0601"
+                },
+                {
+                  "type": "template",
+                  "entity": "binary_sensor.tz3000_2mbfxlzr_ts0203",
+                  "icon": "{{ 'mdi:door-open' if is_state('binary_sensor.tz3000_2mbfxlzr_ts0203','on') else 'mdi:door-closed' }}",
+                  "icon_color": "{{ 'red' if is_state('binary_sensor.tz3000_2mbfxlzr_ts0203','on') else 'blue' }}",
+                  "content": "Door {{ 'open' if is_state('binary_sensor.tz3000_2mbfxlzr_ts0203','on') else 'closed' }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                },
+                {
+                  "type": "entity",
+                  "entity": "sensor.dylan_brightness",
+                  "icon": "mdi:brightness-5"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Lights",
+              "heading_style": "title",
+              "icon": "mdi:lightbulb-group"
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.dylan_s_lights_2",
+              "name": "Overhead",
+              "use_light_color": true,
+              "show_brightness_control": true,
+              "collapsible_controls": true,
+              "fill_container": true,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.dylan_s_led_strip",
+              "name": "LED Strip",
+              "icon": "mdi:led-strip-variant",
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "#led-strip2"
+              },
+              "styles": "${hass.states['light.dylan_s_led_strip']?.state === 'on' && hass.states['select.dylan_s_led_strip_mode']?.state === 'Scene' ? ` .bubble-icon {\n  color: var(--${({\n    'Gorgeous': 'pink', 'Dream': 'purple', 'Wedding': 'pink',\n    'Blue Sky': 'blue', 'Sunflower': 'amber', 'Kung Fu': 'red',\n    'Candlelight': 'orange', 'Holi': 'deep-purple', 'Easter': 'teal'\n  })[hass.states['select.dylan_s_led_strip_scene']?.state] || 'primary'}-color) !important;\n}\n.bubble-range-fill {\n  background-color: var(--${({\n    'Gorgeous': 'pink', 'Dream': 'purple', 'Wedding': 'pink',\n    'Blue Sky': 'blue', 'Sunflower': 'amber', 'Kung Fu': 'red',\n    'Candlelight': 'orange', 'Holi': 'deep-purple', 'Easter': 'teal'\n  })[hass.states['select.dylan_s_led_strip_scene']?.state] || 'primary'}-color) !important;\n}` : ''}\n",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "input_select.dylan_s_room_effect",
+              "name": "Light Effect",
+              "icon": "mdi:looks",
+              "vertical": true,
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "input_select.dylan_s_strip_effect",
+              "name": "Strip Effect",
+              "icon": "mdi:led-strip-variant",
+              "vertical": true,
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "input_boolean.led_effects",
+              "name": "LED Effects",
+              "icon": "mdi:auto-fix",
+              "vertical": true,
+              "tap_action": {
+                "action": "toggle"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Climate",
+              "heading_style": "title",
+              "icon": "mdi:home-thermometer"
+            },
+            {
+              "type": "custom:mushroom-humidifier-card",
+              "entity": "humidifier.humidifier",
+              "icon": "mdi:air-humidifier",
+              "show_target_humidity_control": true,
+              "collapsible_controls": true,
+              "fill_container": true,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:mini-graph-card",
+              "name": "Last 24 hours",
+              "icon": "mdi:chart-bell-curve-cumulative",
+              "hours_to_show": 24,
+              "points_per_hour": 2,
+              "line_width": 3,
+              "smoothing": true,
+              "entities": [
+                {
+                  "entity": "sensor.dylan_s_temperature",
+                  "name": "Temp",
+                  "color": "#ff9800"
+                },
+                {
+                  "entity": "sensor.dylan_s_humidity",
+                  "name": "Humidity",
+                  "color": "#03a9f4",
+                  "y_axis": "secondary"
+                }
+              ],
+              "show": {
+                "labels": false,
+                "legend": true,
+                "fill": "fade"
+              },
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Music",
+              "heading_style": "title",
+              "icon": "mdi:spotify"
+            },
+            {
+              "type": "custom:mushroom-media-player-card",
+              "entity": "media_player.spotify_dylan",
+              "name": "Spotify",
+              "use_media_info": true,
+              "show_volume_level": true,
+              "media_controls": [
+                "previous",
+                "play_pause_stop",
+                "next"
+              ],
+              "volume_controls": [
+                "volume_set"
+              ],
+              "collapsible_controls": false,
+              "fill_container": true,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#led-strip2",
+              "name": "Dylan's LED Strip",
+              "icon": "mdi:led-strip-variant",
+              "close_action": {
+                "action": "perform-action",
+                "perform_action": "input_select.select_option",
+                "target": {
+                  "entity_id": "input_select.led_strip_tab"
+                },
+                "data": {
+                  "option": "Brightness"
+                }
+              },
+              "cards": [
+                {
+                  "type": "markdown",
+                  "text_only": true,
+                  "content": "{%- set e = 'light.dylan_s_led_strip' -%} {%- set pct = ((state_attr(e, 'brightness') | int(0)) / 2.55) | round | int -%} <center><font size=\"6\">{{ pct ~ '%' if is_state(e, 'on') else states(e) | capitalize }}</font><br> <b>{{ relative_time(states[e].last_changed) }} ago</b></center>"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dylan_s_led_strip",
+                  "show_icon": false,
+                  "show_name": false,
+                  "slider_fill_orientation": "bottom",
+                  "slider_value_position": "hidden",
+                  "slider_live_update": true,
+                  "button_action": {
+                    "tap_action": {
+                      "action": "none"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 5
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Brightness"
+                    }
+                  ],
+                  "styles": ".bubble-button-card-container {\n  width: 136px !important;\n  margin: 0 auto !important;\n  --bubble-button-border-radius: 40px;\n}\n.bubble-range-fill::after {\n  content: \"\";\n  position: absolute;\n  top: 12px;\n  left: 50%;\n  transform: translateX(-50%);\n  width: 40px;\n  height: 4px;\n  border-radius: 2px;\n  background: rgba(255, 255, 255, 0.9);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dylan_s_led_strip",
+                  "light_slider_type": "hue",
+                  "show_icon": false,
+                  "show_name": false,
+                  "slider_fill_orientation": "bottom",
+                  "slider_value_position": "hidden",
+                  "slider_live_update": true,
+                  "button_action": {
+                    "tap_action": {
+                      "action": "none"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 5
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Color"
+                    }
+                  ],
+                  "styles": ".bubble-button-card-container {\n  width: 100px !important;\n  margin-inline: auto 6px !important;\n  --bubble-button-border-radius: 36px;\n}\n"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dylan_s_led_strip",
+                  "light_slider_type": "saturation",
+                  "show_icon": false,
+                  "show_name": false,
+                  "slider_fill_orientation": "bottom",
+                  "slider_value_position": "hidden",
+                  "slider_live_update": true,
+                  "button_action": {
+                    "tap_action": {
+                      "action": "none"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 5
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Color"
+                    }
+                  ],
+                  "styles": ".bubble-button-card-container {\n  width: 100px !important;\n  margin-inline: 6px auto !important;\n  --bubble-button-border-radius: 36px;\n}\n/* white -> current hue (0% saturation is white on the strip, not grey) */\n.bubble-color-track {\n  background: linear-gradient(0deg, #fff, hsl(${hass.states['light.dylan_s_led_strip']?.attributes?.hs_color?.[0] ?? 0} 100% 50%)) !important;\n}\n"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Scenes"
+                    }
+                  ],
+                  "cards": [
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Gorgeous",
+                      "icon": "mdi:creation",
+                      "icon_color": "{{ 'pink' if is_state('select.dylan_s_led_strip_scene','Gorgeous') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Gorgeous"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Dream",
+                      "icon": "mdi:cloud",
+                      "icon_color": "{{ 'purple' if is_state('select.dylan_s_led_strip_scene','Dream') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Dream"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Wedding",
+                      "icon": "mdi:ring",
+                      "icon_color": "{{ 'pink' if is_state('select.dylan_s_led_strip_scene','Wedding') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Wedding"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Blue Sky",
+                      "icon": "mdi:cloud-outline",
+                      "icon_color": "{{ 'blue' if is_state('select.dylan_s_led_strip_scene','Blue Sky') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Blue Sky"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Sunflower",
+                      "icon": "mdi:flower",
+                      "icon_color": "{{ 'amber' if is_state('select.dylan_s_led_strip_scene','Sunflower') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Sunflower"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Kung Fu",
+                      "icon": "mdi:karate",
+                      "icon_color": "{{ 'red' if is_state('select.dylan_s_led_strip_scene','Kung Fu') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Kung Fu"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Candlelight",
+                      "icon": "mdi:candle",
+                      "icon_color": "{{ 'orange' if is_state('select.dylan_s_led_strip_scene','Candlelight') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Candlelight"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Holi",
+                      "icon": "mdi:palette-swatch",
+                      "icon_color": "{{ 'deep-purple' if is_state('select.dylan_s_led_strip_scene','Holi') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Holi"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Easter",
+                      "icon": "mdi:egg-easter",
+                      "icon_color": "{{ 'teal' if is_state('select.dylan_s_led_strip_scene','Easter') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Easter"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "sub-buttons",
+                  "hide_main_background": true,
+                  "grid_options": {
+                    "rows": 1
+                  },
+                  "sub_button": {
+                    "main": [],
+                    "bottom": [
+                      {
+                        "buttons_layout": "inline",
+                        "justify_content": "center",
+                        "group": [
+                          {
+                            "name": "Power",
+                            "entity": "light.dylan_s_led_strip",
+                            "icon": "mdi:power",
+                            "css_class": "tab-power",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "toggle"
+                            }
+                          },
+                          {
+                            "name": "Brightness",
+                            "icon": "mdi:brightness-6",
+                            "css_class": "tab-brightness",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "input_select.select_option",
+                              "target": {
+                                "entity_id": "input_select.led_strip_tab"
+                              },
+                              "data": {
+                                "option": "Brightness"
+                              }
+                            }
+                          },
+                          {
+                            "name": "Color",
+                            "icon": "mdi:palette",
+                            "css_class": "tab-color",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "input_select.select_option",
+                              "target": {
+                                "entity_id": "input_select.led_strip_tab"
+                              },
+                              "data": {
+                                "option": "Color"
+                              }
+                            }
+                          },
+                          {
+                            "name": "Scenes",
+                            "icon": "mdi:animation-play",
+                            "css_class": "tab-scenes",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "input_select.select_option",
+                              "target": {
+                                "entity_id": "input_select.led_strip_tab"
+                              },
+                              "data": {
+                                "option": "Scenes"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "styles": ".bubble-container { --bubble-sub-button-outline: none; }\n.bubble-sub-button-bottom-container { margin-bottom: 0 !important; }\n.bubble-sub-button-group {\n  gap: 4px !important;\n  padding: 4px;\n  border-radius: 28px;\n  background: var(--bubble-main-background-color, var(--secondary-background-color));\n}\n.bubble-sub-button {\n  width: 40px !important;\n  min-width: 40px !important;\n  height: 40px !important;\n  padding: 0 !important;\n  border-radius: 50% !important;\n  background-color: transparent !important;\n}\n.bubble-sub-button-icon { --mdc-icon-size: 22px !important; }\n/* divider after the power button */\n.tab-power { margin-inline-end: 9px; }\n.tab-power::before {\n  content: \"\";\n  position: absolute;\n  inset-inline-end: -7px;\n  top: 10px;\n  bottom: 10px;\n  width: 1px;\n  background: var(--divider-color);\n}\n/* power glows in the strip's current color when on */\n.tab-power.background-on {\n  background-color: var(--bubble-sub-button-light-background-color) !important;\n}\n/* highlight the active tab */\n.tab-${(hass.states['input_select.led_strip_tab']?.state ?? 'Brightness').toLowerCase()} {\n  background-color: var(--primary-text-color) !important;\n  color: var(--primary-background-color) !important;\n}\n"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "sub-buttons",
+                  "hide_main_background": true,
+                  "grid_options": {
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state_not": "Scenes"
+                    }
+                  ],
+                  "sub_button": {
+                    "main": [],
+                    "bottom_layout": "rows",
+                    "bottom": [
+                      {
+                        "buttons_layout": "inline",
+                        "justify_content": "center",
+                        "group": [
+                          {
+                            "name": "White",
+                            "css_class": "preset-white",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "select.select_option",
+                              "target": {
+                                "entity_id": "select.dylan_s_led_strip_mode"
+                              },
+                              "data": {
+                                "option": "White"
+                              }
+                            }
+                          },
+                          {
+                            "name": "Red",
+                            "css_class": "preset-red",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  0,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Orange",
+                            "css_class": "preset-orange",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  30,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Green",
+                            "css_class": "preset-green",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  120,
+                                  100
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "buttons_layout": "inline",
+                        "justify_content": "center",
+                        "group": [
+                          {
+                            "name": "Cyan",
+                            "css_class": "preset-cyan",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  180,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Blue",
+                            "css_class": "preset-blue",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  220,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Purple",
+                            "css_class": "preset-purple",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  280,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Pink",
+                            "css_class": "preset-pink",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  320,
+                                  80
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "styles": ".bubble-sub-button-bottom-container {\n  gap: 14px !important;\n  margin-bottom: 16px !important;\n}\n.bubble-sub-button-group { gap: 16px !important; }\n.bubble-sub-button {\n  width: 40px !important;\n  min-width: 40px !important;\n  height: 40px !important;\n  padding: 0 !important;\n  border-radius: 50% !important;\n}\n.preset-white  { background-color: #f1f0ff !important; }\n.preset-red    { background-color: #ff0000 !important; }\n.preset-orange { background-color: #ff8000 !important; }\n.preset-green  { background-color: #00ff00 !important; }\n.preset-cyan   { background-color: #00ffff !important; }\n.preset-blue   { background-color: #0055ff !important; }\n.preset-purple { background-color: #aa00ff !important; }\n.preset-pink   { background-color: #ff33bb !important; }\n"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cards": [],
+      "visible": [
+        {
+          "user": "4e738e0266af460c8ce5cd974976577c"
+        },
+        {
+          "user": "f85b000776f54e388b36cc6e046707ed"
+        },
+        {
+          "user": "27b4c59f91064ca093aa9676205d9af6"
+        }
+      ],
+      "badges": [
+        {
+          "type": "custom:mushroom-template-badge",
+          "icon": "mdi:script",
+          "content": "Scripts",
+          "color": "yellow",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/dylan-s-overview/scripts"
+          }
+        },
+        {
+          "type": "custom:mushroom-template-badge",
+          "icon": "mdi:spotify",
+          "content": "Full player",
+          "color": "green",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/dylan-s-overview/music"
+          }
+        }
+      ],
+      "max_columns": 4
+    },
+    {
+      "type": "panel",
+      "title": "Music",
+      "path": "music",
+      "icon": "mdi:spotify",
+      "cards": [
+        {
+          "type": "media-control",
+          "entity": "media_player.spotify_dylan"
+        }
+      ],
+      "subview": true
+    },
+    {
+      "type": "sections",
+      "path": "scripts",
+      "max_columns": 4,
+      "title": "Scripts",
+      "icon": "mdi:script",
+      "subview": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "tile",
+              "entity": "input_select.dylan_s_room_effect",
+              "name": "Light Effect",
+              "icon": "mdi:looks",
+              "vertical": false,
+              "features_position": "bottom",
+              "features": [
+                {
+                  "type": "select-options"
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "input_select.dylan_s_strip_effect",
+              "name": "Strip Effect",
+              "icon": "mdi:led-strip-variant",
+              "vertical": false,
+              "features_position": "bottom",
+              "features": [
+                {
+                  "type": "select-options"
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "input_boolean.dylan_intruder_lights",
+              "name": "Intruder Lights",
+              "vertical": false,
+              "tap_action": {
+                "action": "toggle"
+              },
+              "hold_action": {
+                "action": "more-info"
+              },
+              "features_position": "bottom"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "tile",
+              "entity": "input_boolean.led_effects",
+              "icon": "mdi:led-strip-variant",
+              "vertical": false,
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "input_boolean.toggle",
+                "target": {
+                  "entity_id": "input_boolean.led_effects"
+                }
+              },
+              "hold_action": {
+                "action": "more-info"
+              },
+              "icon_tap_action": {
+                "action": "perform-action",
+                "perform_action": "input_boolean.toggle",
+                "target": {
+                  "entity_id": "input_boolean.led_effects"
+                }
+              },
+              "features_position": "bottom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Home (old)",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading_style": "title",
+              "heading": "Status"
+            },
+            {
+              "type": "custom:mushroom-person-card",
+              "entity": "person.dzickus",
+              "secondary_info": "last-changed"
+            },
+            {
+              "type": "custom:mushroom-update-card",
+              "entity": "binary_sensor.tz3000_2mbfxlzr_ts0203",
+              "secondary_info": "last-changed"
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "chips": [
+                {
+                  "type": "entity",
+                  "entity": "binary_sensor.tze200_ya4ft0w4_ts0601"
+                },
+                {
+                  "type": "entity",
+                  "entity": "sensor.dylan_brightness",
+                  "icon": "mdi:brightness-5"
+                }
+              ],
+              "grid_options": {
+                "columns": 6,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Lights",
+              "heading_style": "title"
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.dylan_s_lights_2",
+              "name": "Overhead",
+              "use_light_color": true,
+              "show_brightness_control": false,
+              "show_color_temp_control": false,
+              "show_color_control": false,
+              "collapsible_controls": false,
+              "fill_container": true,
+              "layout": "horizontal",
+              "grid_options": {
+                "columns": 6,
+                "rows": 1
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "light.dylan_s_led_strip",
+              "name": "LED Strip",
+              "vertical": false,
+              "tap_action": {
+                "action": "toggle"
+              },
+              "hold_action": {
+                "action": "none"
+              },
+              "icon_tap_action": {
+                "action": "more-info"
+              },
+              "icon_hold_action": {
+                "action": "none"
+              },
+              "features_position": "bottom"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Climate",
+              "heading_style": "title"
+            },
+            {
+              "type": "custom:mushroom-humidifier-card",
+              "entity": "humidifier.humidifier",
+              "icon": "mdi:air-humidifier",
+              "show_target_humidity_control": false,
+              "collapsible_controls": false
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "chips": [
+                {
+                  "type": "entity",
+                  "entity": "sensor.dylan_s_temperature",
+                  "icon": "mdi:thermometer"
+                },
+                {
+                  "type": "entity",
+                  "entity": "sensor.dylan_s_humidity",
+                  "icon": "mdi:water-percent"
+                }
+              ],
+              "grid_options": {
+                "columns": 6,
+                "rows": "auto"
+              },
+              "alignment": "start"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#led-strip2",
+              "name": "Dylan's LED Strip",
+              "icon": "mdi:led-strip-variant",
+              "close_action": {
+                "action": "perform-action",
+                "perform_action": "input_select.select_option",
+                "target": {
+                  "entity_id": "input_select.led_strip_tab"
+                },
+                "data": {
+                  "option": "Brightness"
+                }
+              },
+              "cards": [
+                {
+                  "type": "markdown",
+                  "text_only": true,
+                  "content": "{%- set e = 'light.dylan_s_led_strip' -%} {%- set pct = ((state_attr(e, 'brightness') | int(0)) / 2.55) | round | int -%} <center><font size=\"6\">{{ pct ~ '%' if is_state(e, 'on') else states(e) | capitalize }}</font><br> <b>{{ relative_time(states[e].last_changed) }} ago</b></center>"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dylan_s_led_strip",
+                  "show_icon": false,
+                  "show_name": false,
+                  "slider_fill_orientation": "bottom",
+                  "slider_value_position": "hidden",
+                  "slider_live_update": true,
+                  "button_action": {
+                    "tap_action": {
+                      "action": "none"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 5
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Brightness"
+                    }
+                  ],
+                  "styles": ".bubble-button-card-container {\n  width: 136px !important;\n  margin: 0 auto !important;\n  --bubble-button-border-radius: 40px;\n}\n.bubble-range-fill::after {\n  content: \"\";\n  position: absolute;\n  top: 12px;\n  left: 50%;\n  transform: translateX(-50%);\n  width: 40px;\n  height: 4px;\n  border-radius: 2px;\n  background: rgba(255, 255, 255, 0.9);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dylan_s_led_strip",
+                  "light_slider_type": "hue",
+                  "show_icon": false,
+                  "show_name": false,
+                  "slider_fill_orientation": "bottom",
+                  "slider_value_position": "hidden",
+                  "slider_live_update": true,
+                  "button_action": {
+                    "tap_action": {
+                      "action": "none"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 5
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Color"
+                    }
+                  ],
+                  "styles": ".bubble-button-card-container {\n  width: 100px !important;\n  margin-inline: auto 6px !important;\n  --bubble-button-border-radius: 36px;\n}\n"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dylan_s_led_strip",
+                  "light_slider_type": "saturation",
+                  "show_icon": false,
+                  "show_name": false,
+                  "slider_fill_orientation": "bottom",
+                  "slider_value_position": "hidden",
+                  "slider_live_update": true,
+                  "button_action": {
+                    "tap_action": {
+                      "action": "none"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 5
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Color"
+                    }
+                  ],
+                  "styles": ".bubble-button-card-container {\n  width: 100px !important;\n  margin-inline: 6px auto !important;\n  --bubble-button-border-radius: 36px;\n}\n/* white -> current hue (0% saturation is white on the strip, not grey) */\n.bubble-color-track {\n  background: linear-gradient(0deg, #fff, hsl(${hass.states['light.dylan_s_led_strip']?.attributes?.hs_color?.[0] ?? 0} 100% 50%)) !important;\n}\n"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state": "Scenes"
+                    }
+                  ],
+                  "cards": [
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Gorgeous",
+                      "icon": "mdi:creation",
+                      "icon_color": "{{ 'pink' if is_state('select.dylan_s_led_strip_scene','Gorgeous') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Gorgeous"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Dream",
+                      "icon": "mdi:cloud",
+                      "icon_color": "{{ 'purple' if is_state('select.dylan_s_led_strip_scene','Dream') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Dream"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Wedding",
+                      "icon": "mdi:ring",
+                      "icon_color": "{{ 'pink' if is_state('select.dylan_s_led_strip_scene','Wedding') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Wedding"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Blue Sky",
+                      "icon": "mdi:cloud-outline",
+                      "icon_color": "{{ 'blue' if is_state('select.dylan_s_led_strip_scene','Blue Sky') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Blue Sky"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Sunflower",
+                      "icon": "mdi:flower",
+                      "icon_color": "{{ 'amber' if is_state('select.dylan_s_led_strip_scene','Sunflower') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Sunflower"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Kung Fu",
+                      "icon": "mdi:karate",
+                      "icon_color": "{{ 'red' if is_state('select.dylan_s_led_strip_scene','Kung Fu') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Kung Fu"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Candlelight",
+                      "icon": "mdi:candle",
+                      "icon_color": "{{ 'orange' if is_state('select.dylan_s_led_strip_scene','Candlelight') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Candlelight"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Holi",
+                      "icon": "mdi:palette-swatch",
+                      "icon_color": "{{ 'deep-purple' if is_state('select.dylan_s_led_strip_scene','Holi') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Holi"
+                        }
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "primary": "Easter",
+                      "icon": "mdi:egg-easter",
+                      "icon_color": "{{ 'teal' if is_state('select.dylan_s_led_strip_scene','Easter') and is_state('select.dylan_s_led_strip_mode','Scene') else 'grey' }}",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "script.led_strip_scene",
+                        "data": {
+                          "scene": "Easter"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "sub-buttons",
+                  "hide_main_background": true,
+                  "grid_options": {
+                    "rows": 1
+                  },
+                  "sub_button": {
+                    "main": [],
+                    "bottom": [
+                      {
+                        "buttons_layout": "inline",
+                        "justify_content": "center",
+                        "group": [
+                          {
+                            "name": "Power",
+                            "entity": "light.dylan_s_led_strip",
+                            "icon": "mdi:power",
+                            "css_class": "tab-power",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "toggle"
+                            }
+                          },
+                          {
+                            "name": "Brightness",
+                            "icon": "mdi:brightness-6",
+                            "css_class": "tab-brightness",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "input_select.select_option",
+                              "target": {
+                                "entity_id": "input_select.led_strip_tab"
+                              },
+                              "data": {
+                                "option": "Brightness"
+                              }
+                            }
+                          },
+                          {
+                            "name": "Color",
+                            "icon": "mdi:palette",
+                            "css_class": "tab-color",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "input_select.select_option",
+                              "target": {
+                                "entity_id": "input_select.led_strip_tab"
+                              },
+                              "data": {
+                                "option": "Color"
+                              }
+                            }
+                          },
+                          {
+                            "name": "Scenes",
+                            "icon": "mdi:animation-play",
+                            "css_class": "tab-scenes",
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "input_select.select_option",
+                              "target": {
+                                "entity_id": "input_select.led_strip_tab"
+                              },
+                              "data": {
+                                "option": "Scenes"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "styles": ".bubble-container { --bubble-sub-button-outline: none; }\n.bubble-sub-button-bottom-container { margin-bottom: 0 !important; }\n.bubble-sub-button-group {\n  gap: 4px !important;\n  padding: 4px;\n  border-radius: 28px;\n  background: var(--bubble-main-background-color, var(--secondary-background-color));\n}\n.bubble-sub-button {\n  width: 40px !important;\n  min-width: 40px !important;\n  height: 40px !important;\n  padding: 0 !important;\n  border-radius: 50% !important;\n  background-color: transparent !important;\n}\n.bubble-sub-button-icon { --mdc-icon-size: 22px !important; }\n/* divider after the power button */\n.tab-power { margin-inline-end: 9px; }\n.tab-power::before {\n  content: \"\";\n  position: absolute;\n  inset-inline-end: -7px;\n  top: 10px;\n  bottom: 10px;\n  width: 1px;\n  background: var(--divider-color);\n}\n/* power glows in the strip's current color when on */\n.tab-power.background-on {\n  background-color: var(--bubble-sub-button-light-background-color) !important;\n}\n/* highlight the active tab */\n.tab-${(hass.states['input_select.led_strip_tab']?.state ?? 'Brightness').toLowerCase()} {\n  background-color: var(--primary-text-color) !important;\n  color: var(--primary-background-color) !important;\n}\n"
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "sub-buttons",
+                  "hide_main_background": true,
+                  "grid_options": {
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.led_strip_tab",
+                      "state_not": "Scenes"
+                    }
+                  ],
+                  "sub_button": {
+                    "main": [],
+                    "bottom_layout": "rows",
+                    "bottom": [
+                      {
+                        "buttons_layout": "inline",
+                        "justify_content": "center",
+                        "group": [
+                          {
+                            "name": "White",
+                            "css_class": "preset-white",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "select.select_option",
+                              "target": {
+                                "entity_id": "select.dylan_s_led_strip_mode"
+                              },
+                              "data": {
+                                "option": "White"
+                              }
+                            }
+                          },
+                          {
+                            "name": "Red",
+                            "css_class": "preset-red",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  0,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Orange",
+                            "css_class": "preset-orange",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  30,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Green",
+                            "css_class": "preset-green",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  120,
+                                  100
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "buttons_layout": "inline",
+                        "justify_content": "center",
+                        "group": [
+                          {
+                            "name": "Cyan",
+                            "css_class": "preset-cyan",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  180,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Blue",
+                            "css_class": "preset-blue",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  220,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Purple",
+                            "css_class": "preset-purple",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  280,
+                                  100
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": "Pink",
+                            "css_class": "preset-pink",
+                            "show_icon": false,
+                            "fill_width": false,
+                            "tap_action": {
+                              "action": "perform-action",
+                              "perform_action": "light.turn_on",
+                              "target": {
+                                "entity_id": "light.dylan_s_led_strip"
+                              },
+                              "data": {
+                                "hs_color": [
+                                  320,
+                                  80
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "styles": ".bubble-sub-button-bottom-container {\n  gap: 14px !important;\n  margin-bottom: 16px !important;\n}\n.bubble-sub-button-group { gap: 16px !important; }\n.bubble-sub-button {\n  width: 40px !important;\n  min-width: 40px !important;\n  height: 40px !important;\n  padding: 0 !important;\n  border-radius: 50% !important;\n}\n.preset-white  { background-color: #f1f0ff !important; }\n.preset-red    { background-color: #ff0000 !important; }\n.preset-orange { background-color: #ff8000 !important; }\n.preset-green  { background-color: #00ff00 !important; }\n.preset-cyan   { background-color: #00ffff !important; }\n.preset-blue   { background-color: #0055ff !important; }\n.preset-purple { background-color: #aa00ff !important; }\n.preset-pink   { background-color: #ff33bb !important; }\n"
+                }
+              ]
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.dylan_s_led_strip",
+              "name": "LED Strip",
+              "icon": "mdi:led-strip-variant",
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "#led-strip2"
+              },
+              "styles": "${hass.states['light.dylan_s_led_strip']?.state === 'on' && hass.states['select.dylan_s_led_strip_mode']?.state === 'Scene' ? ` .bubble-icon {\n  color: var(--${({\n    'Gorgeous': 'pink', 'Dream': 'purple', 'Wedding': 'pink',\n    'Blue Sky': 'blue', 'Sunflower': 'amber', 'Kung Fu': 'red',\n    'Candlelight': 'orange', 'Holi': 'deep-purple', 'Easter': 'teal'\n  })[hass.states['select.dylan_s_led_strip_scene']?.state] || 'primary'}-color) !important;\n}\n.bubble-range-fill {\n  background-color: var(--${({\n    'Gorgeous': 'pink', 'Dream': 'purple', 'Wedding': 'pink',\n    'Blue Sky': 'blue', 'Sunflower': 'amber', 'Kung Fu': 'red',\n    'Candlelight': 'orange', 'Holi': 'deep-purple', 'Easter': 'teal'\n  })[hass.states['select.dylan_s_led_strip_scene']?.state] || 'primary'}-color) !important;\n}` : ''}\n",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        }
+      ],
+      "cards": [],
+      "visible": [
+        {
+          "user": "4e738e0266af460c8ce5cd974976577c"
+        },
+        {
+          "user": "f85b000776f54e388b36cc6e046707ed"
+        },
+        {
+          "user": "27b4c59f91064ca093aa9676205d9af6"
+        }
+      ],
+      "badges": [
+        {
+          "type": "custom:mushroom-template-badge",
+          "icon": "mdi:spotify",
+          "content": "Music",
+          "color": "green",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/dylan-s-overview/music"
+          }
+        },
+        {
+          "type": "custom:mushroom-template-badge",
+          "icon": "mdi:script",
+          "content": "Scripts",
+          "color": "yellow",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/dylan-s-overview/scripts"
+          }
+        },
+        {
+          "type": "custom:mushroom-template-badge",
+          "icon": "mdi:devices",
+          "content": "Others",
+          "color": "blue",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/dylan-s-overview/others"
+          }
+        }
+      ],
+      "path": "old-home",
+      "subview": true
+    }
+  ]
+}

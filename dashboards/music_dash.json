@@ -1,0 +1,171 @@
+{
+  "views": [
+    {
+      "max_columns": 3,
+      "path": "music",
+      "sections": [
+        {
+          "cards": [
+            {
+              "heading": "Players",
+              "icon": "mdi:speaker",
+              "type": "heading"
+            },
+            {
+              "entity": "media_player.50in_tcl_roku_tv",
+              "features": [
+                {
+                  "type": "media-player-playback"
+                },
+                {
+                  "type": "media-player-volume-slider"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              },
+              "name": "Living Room TV",
+              "type": "tile"
+            },
+            {
+              "entity": "media_player.zickus_machine_2",
+              "features": [
+                {
+                  "type": "media-player-playback"
+                },
+                {
+                  "type": "media-player-volume-slider"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              },
+              "name": "Dylan's PC",
+              "type": "tile"
+            },
+            {
+              "entity": "media_player.cole_tv",
+              "features": [
+                {
+                  "type": "media-player-playback"
+                },
+                {
+                  "type": "media-player-volume-slider"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              },
+              "name": "Cole's TV",
+              "type": "tile"
+            }
+          ],
+          "type": "grid"
+        },
+        {
+          "cards": [
+            {
+              "heading": "Quick Play",
+              "icon": "mdi:play-circle",
+              "type": "heading"
+            },
+            {
+              "grid_options": {
+                "columns": 6
+              },
+              "icon": "mdi:shuffle-variant",
+              "label": "Random Mix → TV",
+              "tap_action": {
+                "action": "perform-action",
+                "data": {
+                  "enqueue": "replace",
+                  "media_id": "library://playlist/28",
+                  "media_type": "playlist"
+                },
+                "perform_action": "music_assistant.play_media",
+                "target": {
+                  "entity_id": "media_player.50in_tcl_roku_tv"
+                }
+              },
+              "type": "shortcut"
+            },
+            {
+              "grid_options": {
+                "columns": 6
+              },
+              "icon": "mdi:shuffle-variant",
+              "label": "Random Mix → PC",
+              "tap_action": {
+                "action": "perform-action",
+                "data": {
+                  "enqueue": "replace",
+                  "media_id": "library://playlist/28",
+                  "media_type": "playlist"
+                },
+                "perform_action": "music_assistant.play_media",
+                "target": {
+                  "entity_id": "media_player.zickus_machine_2"
+                }
+              },
+              "type": "shortcut"
+            },
+            {
+              "grid_options": {
+                "columns": 6
+              },
+              "icon": "mdi:new-box",
+              "label": "Recently Added → TV",
+              "tap_action": {
+                "action": "perform-action",
+                "data": {
+                  "enqueue": "replace",
+                  "media_id": "library://playlist/24",
+                  "media_type": "playlist"
+                },
+                "perform_action": "music_assistant.play_media",
+                "target": {
+                  "entity_id": "media_player.50in_tcl_roku_tv"
+                }
+              },
+              "type": "shortcut"
+            },
+            {
+              "grid_options": {
+                "columns": 6
+              },
+              "icon": "mdi:new-box",
+              "label": "Recently Added → PC",
+              "tap_action": {
+                "action": "perform-action",
+                "data": {
+                  "enqueue": "replace",
+                  "media_id": "library://playlist/24",
+                  "media_type": "playlist"
+                },
+                "perform_action": "music_assistant.play_media",
+                "target": {
+                  "entity_id": "media_player.zickus_machine_2"
+                }
+              },
+              "type": "shortcut"
+            },
+            {
+              "grid_options": {
+                "columns": 12
+              },
+              "icon": "mdi:microphone",
+              "label": "Ask Assist",
+              "tap_action": {
+                "action": "assist"
+              },
+              "type": "shortcut"
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "title": "Music",
+      "type": "sections"
+    }
+  ]
+}

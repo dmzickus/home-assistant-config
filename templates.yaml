@@ -1,0 +1,34 @@
+- sensor:
+  - name: "Timer Progress"
+    unique_id: timer_progress
+    unit_of_measurement: "%"
+    icon: mdi:percent
+    state: >
+      {% set total_pre = states('input_number.timer_total') | int %}
+      {% set total = (1 if total_pre == 0 else total_pre) | float %}
+      {% set remaining_pre = states('input_number.timer_remaining') | int %}
+      {% set remaining = (1 if total_pre == 0 else remaining_pre) | float %}
+
+      {{ 100 - (((remaining / total) * 100) | int) }}
+      
+- sensor:
+  - name: "Timer Format"
+    unique_id: timer_format
+    icon: mdi:clock
+    state: >
+      {% set hours = (states('input_number.timer_remaining') | int / 3600) | int %}
+      {% set minutes = ((states('input_number.timer_remaining') | int / 60) % 60) | int %}
+      {% set seconds = (states('input_number.timer_remaining') | int % 60) %}
+
+      {{ hours|string ~ ":" if hours > 0 else "" }}{{ "0" ~ minutes|string if hours > 0 and minutes < 10 else minutes }}:{{ "0" ~ seconds|string if seconds < 10 else seconds }}
+
+- sensor:
+  - name: "3dprinter_minutes_remaining"
+    unit_of_measurement: "min"
+    state: >
+      {% set eta = as_timestamp(states('sensor.3dprinter_print_eta')) %}
+      {% if eta > 0 %}
+        {{ ((eta - as_timestamp(now())) / 60) | int }}
+      {% else %}
+        0
+      {% endif %}

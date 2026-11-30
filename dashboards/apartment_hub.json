@@ -1,0 +1,617 @@
+{
+  "views": [
+    {
+      "title": "Home",
+      "path": "home",
+      "icon": "mdi:home-group",
+      "type": "sections",
+      "max_columns": 4,
+      "sections": [
+        {
+          "type": "grid",
+          "column_span": 4,
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "{% set h = now().hour %}Good {{ 'morning' if h < 12 else 'afternoon' if h < 18 else 'evening' }} 👋",
+              "subtitle": "{{ states.person | selectattr('state','eq','home') | rejectattr('entity_id','in',['person.ha_mcp','person.max']) | list | count }} of 3 home · {{ states.light | selectattr('state','eq','on') | rejectattr('attributes.entity_id','defined') | rejectattr('entity_id','search','humidifier') | list | count }} lights on · {{ states('sensor.average_temp') | float(0) | round(0) | int }}°F inside",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "alignment": "center",
+              "chips": [
+                {
+                  "type": "weather",
+                  "entity": "weather.forecast_home",
+                  "show_conditions": true,
+                  "show_temperature": true
+                },
+                {
+                  "type": "entity",
+                  "entity": "sensor.average_humidity",
+                  "icon": "mdi:water-percent"
+                },
+                {
+                  "type": "template",
+                  "entity": "sensor.ookla_speedtest_download",
+                  "icon": "mdi:speedometer",
+                  "icon_color": "teal",
+                  "content": "{{ states('sensor.ookla_speedtest_download') | float(0) | round(0) | int }} Mbps",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                },
+                {
+                  "type": "template",
+                  "entity": "sensor.electricity_maps_co2_intensity",
+                  "icon": "mdi:leaf",
+                  "icon_color": "{% set c = states('sensor.electricity_maps_co2_intensity') | float(0) %}{{ 'green' if c < 200 else 'amber' if c < 350 else 'red' }}",
+                  "content": "{{ states('sensor.electricity_maps_co2_intensity') | float(0) | round(0) | int }} gCO₂",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Who's home",
+              "heading_style": "title",
+              "icon": "mdi:account-group"
+            },
+            {
+              "type": "custom:mushroom-person-card",
+              "entity": "person.dzickus",
+              "name": "Dylan",
+              "layout": "vertical",
+              "icon_type": "icon",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-person-card",
+              "entity": "person.cole",
+              "name": "Cole",
+              "layout": "vertical",
+              "icon_type": "icon",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-person-card",
+              "entity": "person.gabe",
+              "name": "Gabe",
+              "layout": "vertical",
+              "icon_type": "icon",
+              "grid_options": {
+                "columns": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Quick actions",
+              "heading_style": "title",
+              "icon": "mdi:lightning-bolt"
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "{% set d = (strptime(now().year ~ '-12-25', '%Y-%m-%d').date() - now().date()).days %}{{ 'Merry Christmas! 🎄' if d == 0 else (d ~ ' days until Christmas') if d > 0 else 'See you next year 🎄' }}",
+              "secondary": "Tree & lights {{ 'on' if is_state('input_boolean.christmas_lights','on') else 'off' }} · tap to toggle",
+              "icon": "mdi:pine-tree",
+              "icon_color": "{{ 'green' if is_state('input_boolean.christmas_lights','on') else 'grey' }}",
+              "entity": "input_boolean.christmas_lights",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "fill_container": true,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Lights Out",
+              "secondary": "Living room, kitchen & bathroom · or hold the Living Room button",
+              "icon": "mdi:lightbulb-group-off",
+              "icon_color": "deep-orange",
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "script.lights_out",
+                "confirmation": {
+                  "text": "Turn off the living room, kitchen and bathroom lights?"
+                }
+              },
+              "fill_container": true,
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Inside temp",
+              "heading_style": "title",
+              "icon": "mdi:thermometer"
+            },
+            {
+              "type": "custom:mini-graph-card",
+              "name": "Apartment average",
+              "hours_to_show": 48,
+              "points_per_hour": 1,
+              "line_width": 3,
+              "smoothing": true,
+              "entities": [
+                {
+                  "entity": "sensor.average_temp",
+                  "name": "Temp",
+                  "color": "#ff9800"
+                },
+                {
+                  "entity": "sensor.average_humidity",
+                  "name": "Humidity",
+                  "color": "#03a9f4",
+                  "y_axis": "secondary"
+                }
+              ],
+              "show": {
+                "labels": false,
+                "legend": true,
+                "fill": "fade"
+              },
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "background": {
+        "alignment": "center",
+        "attachment": "fixed",
+        "image": "/api/image/serve/d741cd5280af586126ca3148d327bf77/original",
+        "opacity": 33,
+        "repeat": "no-repeat",
+        "size": "cover"
+      },
+      "badges": [
+        {
+          "color": "yellow",
+          "content": "Scripts",
+          "icon": "mdi:script",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/apartment-hub/living-room-scripts"
+          },
+          "type": "custom:mushroom-template-badge"
+        },
+        {
+          "color": "purple",
+          "content": "Remote",
+          "icon": "mdi:remote-tv",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/apartment-hub/living-room-remote"
+          },
+          "type": "custom:mushroom-template-badge"
+        },
+        {
+          "color": "blue",
+          "content": "Devices",
+          "icon": "mdi:devices",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/apartment-hub/living-room-devices"
+          },
+          "type": "custom:mushroom-template-badge"
+        }
+      ],
+      "icon": "mdi:sofa",
+      "max_columns": 4,
+      "path": "living-room",
+      "sections": [
+        {
+          "cards": [
+            {
+              "heading": "TV",
+              "icon": "mdi:television",
+              "type": "heading"
+            },
+            {
+              "collapsible_controls": false,
+              "entity": "media_player.living_room_tv",
+              "fill_container": true,
+              "grid_options": {
+                "columns": 12,
+                "rows": 1
+              },
+              "media_controls": [
+                "on_off",
+                "play_pause_stop"
+              ],
+              "show_volume_level": true,
+              "type": "custom:mushroom-media-player-card",
+              "use_media_info": true,
+              "volume_controls": [
+                "volume_buttons",
+                "volume_mute",
+                "volume_set"
+              ]
+            }
+          ],
+          "type": "grid"
+        },
+        {
+          "cards": [
+            {
+              "heading": "Lights",
+              "icon": "mdi:lightbulb-group",
+              "type": "heading"
+            },
+            {
+              "entity": "light.living_room_lights",
+              "name": "Overhead Lights",
+              "show_brightness_control": false,
+              "type": "custom:mushroom-light-card",
+              "use_light_color": true
+            },
+            {
+              "entity": "light.living_room_led",
+              "icon": "mdi:led-strip-variant",
+              "name": "LED Strip",
+              "show_brightness_control": false,
+              "show_color_control": false,
+              "type": "custom:mushroom-light-card",
+              "use_light_color": true
+            },
+            {
+              "entity": "input_boolean.christmas_lights",
+              "name": "Christmas Lights",
+              "type": "custom:mushroom-light-card"
+            }
+          ],
+          "type": "grid"
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Camera",
+              "icon": "mdi:cctv"
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.living_room_tablet",
+              "name": "Living Room Tablet",
+              "camera_view": "auto",
+              "show_state": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "switch.living_room_tablet_night_vision",
+              "name": "Night Vision",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.living_room_tablet_video_connections",
+              "name": "Viewers",
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "cards": [
+            {
+              "heading": "Room",
+              "icon": "mdi:home-thermometer",
+              "type": "heading"
+            },
+            {
+              "chips": [
+                {
+                  "entity": "sensor.sonoff_snzb_02d_temperature",
+                  "type": "entity"
+                },
+                {
+                  "entity": "sensor.sonoff_snzb_02d_humidity",
+                  "type": "entity"
+                },
+                {
+                  "entity": "sensor.tze204_laokfqwu_ts0601_illuminance",
+                  "type": "entity"
+                },
+                {
+                  "entity": "sensor.tze204_laokfqwu_ts0601_target_distance",
+                  "type": "entity"
+                }
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "type": "custom:mushroom-chips-card"
+            },
+            {
+              "entity": "input_text.living_room_state",
+              "features_position": "bottom",
+              "name": "Room State",
+              "type": "tile",
+              "vertical": false
+            }
+          ],
+          "type": "grid"
+        },
+        {
+          "cards": [
+            {
+              "heading": "Clanker",
+              "icon": "mdi:robot-vacuum",
+              "type": "heading"
+            },
+            {
+              "entity": "vacuum.clanker",
+              "grid_options": {
+                "columns": 12
+              },
+              "name": "Clanker",
+              "type": "tile"
+            },
+            {
+              "entity": "sensor.clanker_battery",
+              "name": "Battery",
+              "type": "tile"
+            },
+            {
+              "entity": "binary_sensor.clanker_bin_full",
+              "name": "Bin",
+              "type": "tile"
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "title": "Living Room",
+      "type": "sections"
+    },
+    {
+      "icon": "mdi:stove",
+      "max_columns": 4,
+      "path": "kitchen",
+      "sections": [
+        {
+          "cards": [
+            {
+              "heading": "Lights",
+              "icon": "mdi:lightbulb-group",
+              "type": "heading"
+            },
+            {
+              "entity": "light.kitchen_lights_2",
+              "name": "Kitchen Lights",
+              "type": "custom:mushroom-light-card",
+              "use_light_color": true
+            },
+            {
+              "entity": "input_boolean.christmas_lights",
+              "name": "Christmas Lights",
+              "type": "custom:mushroom-light-card"
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "title": "Kitchen",
+      "type": "sections"
+    },
+    {
+      "icon": "mdi:paper-roll-outline",
+      "max_columns": 4,
+      "path": "bathroom",
+      "sections": [
+        {
+          "cards": [
+            {
+              "heading": "Bathroom",
+              "icon": "mdi:shower",
+              "type": "heading"
+            },
+            {
+              "entity": "light.bathroom_light",
+              "name": "Light",
+              "type": "custom:mushroom-light-card"
+            },
+            {
+              "entity": "input_text.bathroom_state",
+              "name": "State",
+              "type": "tile"
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "title": "Bathroom",
+      "type": "sections"
+    },
+    {
+      "back_path": "/apartment-hub/living-room",
+      "icon": "mdi:script",
+      "max_columns": 4,
+      "path": "living-room-scripts",
+      "sections": [
+        {
+          "cards": [
+            {
+              "type": "tile",
+              "entity": "input_select.living_room_effect",
+              "name": "Light Effect",
+              "icon": "mdi:looks",
+              "vertical": false,
+              "features_position": "bottom",
+              "features": [
+                {
+                  "type": "select-options"
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "input_select.living_room_led_effect",
+              "name": "LED Effect",
+              "icon": "mdi:led-strip",
+              "vertical": false,
+              "features_position": "bottom",
+              "features": [
+                {
+                  "type": "select-options"
+                }
+              ]
+            },
+            {
+              "entity": "input_boolean.intruder_alarm",
+              "type": "tile"
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "subview": true,
+      "title": "Scripts",
+      "type": "sections"
+    },
+    {
+      "back_path": "/apartment-hub/living-room",
+      "icon": "mdi:devices",
+      "max_columns": 4,
+      "path": "living-room-devices",
+      "sections": [
+        {
+          "cards": [
+            {
+              "entity": "switch.third_reality_inc_3rsp019bz",
+              "features_position": "bottom",
+              "icon": "mdi:pine-tree",
+              "name": "Christmas Tree",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "type": "tile",
+              "vertical": false
+            },
+            {
+              "entity": "light.third_reality_inc_3rcb01057z_3",
+              "type": "tile"
+            },
+            {
+              "entity": "light.third_reality_inc_3rcb01057z_4",
+              "type": "tile"
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "subview": true,
+      "title": "Devices",
+      "type": "sections"
+    },
+    {
+      "back_path": "/apartment-hub/living-room",
+      "icon": "mdi:remote-tv",
+      "max_columns": 4,
+      "path": "living-room-remote",
+      "sections": [
+        {
+          "cards": [
+            {
+              "apps": [
+                {
+                  "app": "Netflix",
+                  "image": "/local/media/netflix.svg"
+                },
+                {
+                  "app": "Hulu",
+                  "image": "/local/media/hulu2.png"
+                },
+                {
+                  "app": "F1 TV",
+                  "image": "/local/media/f1.png"
+                },
+                {
+                  "app": "YouTube",
+                  "hold_action": {
+                    "action": "call-service",
+                    "service": "media_player.select_source",
+                    "service_data": {
+                      "entity_id": "media_player.basement_roku",
+                      "source": "ESPN"
+                    }
+                  },
+                  "image": "/local/media/youtube.png"
+                }
+              ],
+              "entity": "media_player.living_room_tv",
+              "tv": true,
+              "type": "custom:roku-card",
+              "volume_down": {
+                "double_tap_action": {
+                  "action": "call-service",
+                  "service": "remote.send_command",
+                  "service_data": {
+                    "command": "play",
+                    "entity_id": "remote.basement_roku"
+                  }
+                }
+              },
+              "volume_up": {
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "remote.send_command",
+                  "service_data": {
+                    "command": "play",
+                    "entity_id": "remote.basement_roku"
+                  }
+                }
+              }
+            }
+          ],
+          "type": "grid"
+        }
+      ],
+      "subview": true,
+      "title": "Remote",
+      "type": "sections"
+    }
+  ]
+}

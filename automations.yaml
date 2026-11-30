@@ -1,0 +1,1687 @@
+- id: '1758066559605'
+  alias: Smart Button
+  description: 'Living Room button. Single: toggle Dylan''s lights. Double: toggle
+    Christmas lights. Hold: Lights Out (shared spaces).'
+  triggers:
+  - device_id: 9f27af3c525b715c6fffe2d99d22fb51
+    domain: zha
+    type: remote_button_short_press
+    subtype: button
+    trigger: device
+    id: single
+  - device_id: 9f27af3c525b715c6fffe2d99d22fb51
+    domain: zha
+    type: remote_button_double_press
+    subtype: button
+    trigger: device
+    id: double
+  - device_id: 9f27af3c525b715c6fffe2d99d22fb51
+    domain: zha
+    type: remote_button_long_press
+    subtype: button
+    trigger: device
+    id: long
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: single
+      sequence:
+      - action: light.toggle
+        metadata: {}
+        target:
+          entity_id: light.dylan_s_lights_2
+        data:
+          rgb_color:
+          - 255
+          - 255
+          - 255
+          brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: double
+      sequence:
+      - action: input_boolean.toggle
+        target:
+          entity_id: input_boolean.christmas_lights
+    - conditions:
+      - condition: trigger
+        id: long
+      sequence:
+      - action: script.lights_out
+  mode: single
+  max_exceeded: silent
+- id: '1758775153789'
+  alias: Living Room Sleep
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - light.living_room_lights
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  conditions:
+  - condition: time
+    after: 00:00:00
+    before: 06:00:00
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+  - condition: state
+    entity_id: input_boolean.lr_motion_lights_active
+    state: 'off'
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.living_room_lights
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      message: Lights off Baby!
+  mode: single
+- id: '1758776861012'
+  alias: Kitchen Sleep
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - light.kitchen_lights_2
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  conditions:
+  - condition: time
+    after: 00:00:00
+    before: 06:00:00
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.kitchen_lights_2
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      message: Lights off Baby!
+  mode: single
+- id: '1758776947908'
+  alias: Bathroom Sleep
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - switch.bathroom_light_switch
+    from:
+    - 'off'
+    to:
+    - 'on'
+    for:
+      hours: 1
+      minutes: 0
+      seconds: 0
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: input_text.bathroom_state
+      state:
+      - Shower
+  actions:
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      message: Bathroom Lights Off!
+    enabled: false
+  - action: switch.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: switch.bathroom_light_switch
+  - action: input_text.set_value
+    metadata: {}
+    target:
+      entity_id: input_text.bathroom_state
+    data:
+      value: Empty
+  mode: single
+- id: '1758825710571'
+  alias: 'Cole Fans Toggle Light Switch '
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.esp32_sensor_suite_esp32_digital_switch
+  conditions: []
+  actions:
+  - action: script.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: script.cole_ac_toggle
+  mode: single
+- id: '1758851364060'
+  alias: Cole Light Brightness
+  description: Sets the brightness of the ceiling lights to match the encoder's value
+  triggers:
+  - entity_id:
+    - number.esp32_encoder_control_encoder_cole_light
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: light.cole_ceiling_lights
+    state: 'on'
+    enabled: true
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.esp32_encoder_control_esp32_encoder_direction
+      state: Manual
+    enabled: true
+  actions:
+  - target:
+      entity_id: light.cole_ceiling_lights
+    data:
+      brightness_pct: '{{ trigger.to_state.state | int }}'
+      color_temp_kelvin: 2700
+    action: light.turn_on
+  mode: queued
+- id: '1758860985508'
+  alias: Toggle Dylan's Lights
+  description: ''
+  triggers:
+  - trigger: mqtt
+    topic: home/lights/esp32/state
+    payload: toggle
+  conditions: []
+  actions:
+  - action: light.toggle
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.dylan_s_lights_2
+  mode: single
+- id: '1758861052730'
+  alias: Reset Dylan's Lights
+  description: ''
+  triggers:
+  - trigger: mqtt
+    topic: home/lights/esp32/state
+    payload: reset
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data:
+      brightness_pct: 100
+      rgb_color:
+      - 255
+      - 255
+      - 255
+    target:
+      entity_id: light.dylan_s_lights_2
+  mode: single
+- id: '1758861135534'
+  alias: Increase Dylan's Lights
+  description: ''
+  triggers:
+  - trigger: mqtt
+    topic: home/lights/esp32/brightness/state
+    payload: increase
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data:
+      brightness_step_pct: 10
+      transition: 0
+    target:
+      entity_id: light.dylan_s_lights_2
+  mode: queued
+  max: 10
+  max_exceeded: silent
+- id: '1758861166235'
+  alias: Decrease Dylan's Lights
+  description: ''
+  triggers:
+  - trigger: mqtt
+    topic: home/lights/esp32/brightness/state
+    payload: decrease
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data:
+      brightness_step_pct: -10
+      transition: 0
+    target:
+      entity_id: light.dylan_s_lights_2
+  mode: queued
+  max: 10
+  max_exceeded: silent
+- id: '1758941535439'
+  alias: Cole Single Encoder Press Light Toggle
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.esp32_sensor_suite_esp32_encoder_press
+    from: No Press
+    to: Single
+  conditions: []
+  actions:
+  - action: light.toggle
+    metadata: {}
+    data:
+      color_temp_kelvin: 2700
+      brightness_pct: 75
+    target:
+      entity_id: light.cole_ceiling_lights
+  mode: single
+- id: '1758941670624'
+  alias: cole Sync Encoder ceiling lights
+  triggers:
+  - entity_id:
+    - light.cole_door_ceiling_bulb
+    trigger: state
+    attribute: brightness
+  conditions:
+  - condition: state
+    entity_id: sensor.esp32_encoder_control_esp32_encoder_direction
+    state: unavailable
+  actions:
+  - sequence:
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 20
+        milliseconds: 0
+    - if:
+      - condition: state
+        entity_id: sensor.esp32_encoder_control_esp32_encoder_direction
+        state: unavailable
+      then:
+      - target:
+          entity_id: number.esp32_encoder_control_encoder_cole_light
+        data:
+          value: '{{ [1, (state_attr(trigger.entity_id, ''brightness'') | float(0)
+            / 2.54) | round(0)] | max }}'
+        action: number.set_value
+  mode: single
+- id: '1759678194931'
+  alias: Bamboo Water Level Notification
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.cole_water_sensor_raw_water_level
+    below: 1000
+  conditions: []
+  actions:
+  - action: notify.mobile_app_coles_iphone
+    metadata: {}
+    data:
+      message: WATER MEEEEEE! - Peter
+  - repeat:
+      until:
+      - condition: numeric_state
+        entity_id: sensor.cole_water_sensor_raw_water_level
+        above: 1500
+      sequence:
+      - sequence:
+        - action: notify.mobile_app_coles_iphone
+          metadata: {}
+          data:
+            message: WATER MEEEEEE! - Peter
+        - delay:
+            hours: 1
+            minutes: 0
+            seconds: 0
+            milliseconds: 0
+  mode: single
+- id: '1760063685340'
+  alias: LR Clear
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.tze204_laokfqwu_ts0601
+    to: 'off'
+  conditions:
+  - condition: sun
+    before: sunrise
+    after: sunset
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.living_room_lights
+  mode: single
+- id: '1760063730612'
+  alias: LR Detected
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.tze204_laokfqwu_ts0601
+    to: 'on'
+  conditions:
+  - condition: sun
+    before: sunrise
+    after: sunset
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.living_room_lights
+  mode: single
+- id: '1760635380158'
+  alias: Cole Light Encoder Sync 2
+  description: ''
+  triggers:
+  - entity_id:
+    - light.cole_ceiling_lights
+    trigger: state
+    from: 'off'
+    to: 'on'
+  conditions: []
+  actions:
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 0
+  - target:
+      entity_id: number.esp32_encoder_control_encoder_cole_light
+    data:
+      value: '{{ [1, (state_attr(trigger.entity_id, ''brightness'') | float(0) / 2.54)
+        | round(0)] | max }}'
+    action: number.set_value
+  mode: single
+- id: '1762120645465'
+  alias: 'Intruder Alarm '
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.intruder_alarm
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: input_boolean.intruder_alarm
+      state: 'on'
+    then:
+    - action: script.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id:
+        - script.intruder_alarm
+        - script.test_youtube
+    else:
+    - action: script.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id:
+        - script.intruder_alarm
+        - script.test_youtube
+    - type: turn_off
+      device_id: 89789daa0867c7851d3d3eab18100ea6
+      entity_id: 8ee87192949ff20a5002e3af9440d52c
+      domain: remote
+  mode: single
+- id: '1762135598611'
+  alias: Christmas On
+  description: ''
+  triggers:
+  - trigger: time
+    at: '17:00:00'
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+  conditions: []
+  actions:
+  - action: scene.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: scene.christmas_lights
+  mode: single
+- id: '1762135636882'
+  alias: Christmas Off
+  description: ''
+  triggers:
+  - trigger: time
+    at: '23:00:00'
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+  conditions: []
+  actions:
+  - action: scene.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: scene.christmas_off
+  mode: single
+- id: '1762147352675'
+  alias: Cole Room Morning Auto
+  description: ''
+  triggers:
+  - trigger: time
+    at: 07:55:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
+    entity_id: dd6bae96361b421acaaca380f9746581
+    domain: switch
+  - type: turn_on
+    device_id: e6ca15576d17c5703666eee8add05dea
+    entity_id: 7caa56ffa81b78095c910f89f203dccc
+    domain: switch
+  - device_id: c5ed8f249c2735270cc20f4ae6645f6e
+    domain: humidifier
+    entity_id: a96474326a39d65e071bd91775d6e9a7
+    type: set_humidity
+    humidity: 45
+  - sequence:
+    - delay:
+        hours: 0
+        minutes: 6
+        seconds: 0
+        milliseconds: 0
+    - type: turn_on
+      device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
+      entity_id: dd6bae96361b421acaaca380f9746581
+      domain: switch
+  mode: single
+- id: '1762182074847'
+  alias: Christmas Toggle
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.christmas_lights
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: input_boolean.christmas_lights
+      state: 'on'
+    then:
+    - action: scene.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: scene.christmas_lights
+    else:
+    - action: scene.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: scene.christmas_off
+  mode: single
+- id: '1762920466987'
+  alias: Cole Closet Motion Light
+  description: ''
+  triggers:
+  - type: motion
+    device_id: 2a8dcd883cc8f0551621cc68f4339fb7
+    entity_id: 3d6529e76e2084319fd5d3b3bdc4e88e
+    domain: binary_sensor
+    trigger: device
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data: {}
+    target:
+      device_id: 658823d8eb3f4197cae2f01142b0d704
+  - delay:
+      hours: 0
+      minutes: 1
+      seconds: 0
+      milliseconds: 0
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.smart_rgbtw_bulb
+  mode: single
+- id: '1763101472892'
+  alias: Cole's Door Security
+  description: ''
+  triggers:
+  - type: opened
+    device_id: 3755ac5a25b4a5624fd241aa94c03952
+    entity_id: 69ca60e5bf2a6a62d940abde86aa009b
+    domain: binary_sensor
+    trigger: device
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: person.cole
+      state: home
+  actions:
+  - action: notify.mobile_app_coles_phone
+    metadata: {}
+    data:
+      message: Door Opened
+  mode: single
+- id: '1763496708936'
+  alias: Living Room Full
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.tze204_laokfqwu_ts0601
+    to:
+    - 'on'
+  conditions: []
+  actions:
+  - action: input_text.set_value
+    metadata: {}
+    data:
+      value: Full
+    target:
+      entity_id: input_text.living_room_state
+  mode: single
+- id: '1763496815207'
+  alias: Living Room Empty
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.tze204_laokfqwu_ts0601
+    to:
+    - 'off'
+  conditions: []
+  actions:
+  - action: input_text.set_value
+    metadata: {}
+    data:
+      value: Empty
+    target:
+      entity_id: input_text.living_room_state
+  mode: single
+- id: '1763498485361'
+  alias: Toggle LED Effects
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.led_effects
+  conditions: []
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.cozylady_smart_strip_light_2
+  - if:
+    - condition: state
+      entity_id: input_boolean.led_effects
+      state:
+      - 'on'
+    then:
+    - action: light.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: light.cozylady_smart_strip_light_2
+    - action: homeassistant.turn_on
+      target:
+        device_id:
+        - d501372d716114b12f6860765abc0833
+      data: {}
+    else:
+    - action: homeassistant.turn_on
+      target:
+        device_id: 09a76b646c6af5d3ddc3f924c5b53425
+      data: {}
+    - action: light.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: light.cozylady_smart_strip_light_2
+  mode: single
+- id: '1763499774085'
+  alias: Dylan Intruder Lights
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.dylan_intruder_lights
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: input_boolean.dylan_intruder_lights
+      state:
+      - 'on'
+    then:
+    - action: script.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: script.intruder_alert_dylan
+    else:
+    - action: script.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: script.intruder_alert_dylan
+    - action: light.turn_on
+      metadata: {}
+      data:
+        rgb_color:
+        - 255
+        - 255
+        - 255
+      target:
+        entity_id: light.dylan_s_lights_2
+  mode: single
+- id: '1765225085618'
+  alias: Bathroom Enter
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.bathroom_esp_thermo_door_sensor_bathroom
+    to:
+    - 'on'
+  conditions:
+  - condition: state
+    entity_id: input_text.bathroom_state
+    state:
+    - Empty
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.bathroom_light
+    data: {}
+  - action: input_text.set_value
+    metadata: {}
+    target:
+      entity_id: input_text.bathroom_state
+    data:
+      value: Full
+  mode: single
+- id: '1765225205937'
+  alias: Bathroom Exit
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.bathroom_esp_thermo_door_sensor_bathroom
+    to:
+    - 'on'
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: input_text.bathroom_state
+      state:
+      - Empty
+  actions:
+  - action: input_text.set_value
+    metadata: {}
+    target:
+      entity_id: input_text.bathroom_state
+    data:
+      value: Empty
+  - action: light.turn_off
+    metadata: {}
+    target:
+      entity_id: light.bathroom_light
+    data: {}
+  mode: single
+- id: '1768365481522'
+  alias: Cole Fan on
+  description: ''
+  triggers:
+  - trigger: time
+    at: 00:00:00
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
+    entity_id: dd6bae96361b421acaaca380f9746581
+    domain: switch
+  - device_id: c5ed8f249c2735270cc20f4ae6645f6e
+    domain: humidifier
+    entity_id: a96474326a39d65e071bd91775d6e9a7
+    type: set_humidity
+    humidity: 60
+  mode: single
+- id: '1768437752336'
+  alias: Scary Noise!
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_button.intruder_alarm_home_alone
+  conditions: []
+  actions:
+  - action: media_player.play_media
+    data:
+      media:
+        media_content_id: ask my pod to play 7939395
+        media_content_type: custom
+        metadata: {}
+    target:
+      entity_id: media_player.echo_dot_living_room
+  mode: single
+- id: '1768758059774'
+  alias: Cole Dashboard Humidifier
+  description: ''
+  triggers:
+  - type: changed_states
+    device_id: c5ed8f249c2735270cc20f4ae6645f6e
+    entity_id: a96474326a39d65e071bd91775d6e9a7
+    domain: humidifier
+    trigger: device
+  conditions: []
+  actions:
+  - if:
+    - condition: device
+      type: is_on
+      device_id: c5ed8f249c2735270cc20f4ae6645f6e
+      entity_id: a96474326a39d65e071bd91775d6e9a7
+      domain: humidifier
+    then:
+    - action: input_text.set_value
+      metadata: {}
+      target:
+        entity_id: input_text.cole_dashboard_humidifier
+      data:
+        value: 'On'
+    else:
+    - action: input_text.set_value
+      metadata: {}
+      target:
+        entity_id: input_text.cole_dashboard_humidifier
+      data:
+        value: 'Off'
+  mode: single
+- id: '1769015352826'
+  alias: LED LR Sleep
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - light.living_room_led
+    from:
+    - 'off'
+    to:
+    - 'on'
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  conditions:
+  - condition: time
+    after: 00:00:00
+    before: 06:00:00
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.living_room_led
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      message: Lights off Baby!
+  mode: single
+- id: '1769788042640'
+  alias: Bathroom Shower
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.bathroom_esp_thermo_humidity_sensor_bathroom
+    above: 50
+  conditions: []
+  actions:
+  - action: input_text.set_value
+    metadata: {}
+    target:
+      entity_id: input_text.bathroom_state
+    data:
+      value: Shower
+  mode: single
+- id: '1769788103151'
+  alias: Bathroom Unshower
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.bathroom_esp_thermo_humidity_sensor_bathroom
+    below: 50
+  conditions: []
+  actions:
+  - action: input_text.set_value
+    metadata: {}
+    target:
+      entity_id: input_text.bathroom_state
+    data:
+      value: Full
+  mode: single
+- id: '1770960688579'
+  alias: Print Light ON
+  description: ''
+  triggers:
+  - type: turned_on
+    device_id: ea7674dc23a6f3ad41d4c3ac6f9121cd
+    entity_id: b6288488ead8689a6f192889885e734b
+    domain: switch
+    trigger: device
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: b796460baeaaa7eca8d09e8653e7daf2
+    entity_id: 6e0b1eba3f2411dee95df38d3da70e03
+    domain: light
+    brightness_pct: 100
+  mode: single
+- id: '1771390433658'
+  alias: Dylan's Lights Auto On
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.tze200_ya4ft0w4_ts0601
+    to:
+    - 'on'
+    from:
+    - 'off'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.goodnight
+    state:
+    - 'off'
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.dylan_s_lights_2
+    data: {}
+  mode: single
+- id: '1771390502036'
+  alias: Dylan's Lights Auto Off
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.tze200_ya4ft0w4_ts0601
+    to:
+    - 'off'
+  conditions: []
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    target:
+      entity_id: light.dylan_s_lights_2
+    data: {}
+  mode: single
+- id: '1774932323046'
+  alias: Goodnight On
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.zickus_mobile_battery_state
+    from:
+    - discharging
+    to:
+    - charging
+    - full
+    - not_charging
+  conditions:
+  - condition: time
+    after: '22:00:00'
+    before: 06:00:00
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+  actions:
+  - action: input_boolean.turn_on
+    metadata: {}
+    target:
+      entity_id: input_boolean.goodnight
+    data: {}
+  - action: notify.mobile_app_zickus_mobile
+    metadata: {}
+    data:
+      title: Goodnight
+      message: Sleep tight!
+  mode: single
+- id: '1774932373358'
+  alias: Goodnight Off
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.zickus_mobile_battery_state
+    from:
+    - charging
+    - full
+    - not_charging
+    to:
+    - discharging
+    for:
+      minutes: 2
+  conditions: []
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.goodnight
+    data: {}
+  mode: single
+- id: '1793375477523'
+  alias: Halloween Scare Every ~30 Min
+  description: While Spooky runs anywhere, fire the Halloween Scare every 30 min with
+    a random 0-5 min offset.
+  triggers:
+  - minutes: /30
+    trigger: time_pattern
+  conditions:
+  - condition: template
+    value_template: '{{ ''Spooky'' in expand([''input_select.living_room_effect'',
+      ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+      ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'', ''input_select.living_room_led_effect''])
+      | map(attribute=''state'') | list }}'
+  actions:
+  - delay:
+      seconds: '{{ range(0, 301) | random }}'
+  - condition: template
+    value_template: '{{ ''Spooky'' in expand([''input_select.living_room_effect'',
+      ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+      ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'', ''input_select.living_room_led_effect''])
+      | map(attribute=''state'') | list }}'
+  - action: script.turn_on
+    target:
+      entity_id: script.halloween_scare
+  mode: single
+- id: '1793376178574'
+  alias: Halloween Main Door Scare
+  description: While Spooky runs anywhere, opening the main door plays a random Halloween
+    sound on the Living Room Echo and flickers the Christmas lights. 60 s cooldown.
+  triggers:
+  - target:
+      entity_id: binary_sensor.tz3000_2mbfxlzr_ts0203
+    trigger: door.opened
+  conditions:
+  - condition: template
+    value_template: '{{ ''Spooky'' in expand([''input_select.living_room_effect'',
+      ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+      ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'', ''input_select.living_room_led_effect''])
+      | map(attribute=''state'') | list }}'
+  - condition: state
+    entity_id: input_boolean.halloween_scare_active
+    state: 'off'
+  actions:
+  - alias: Random Halloween sound
+    action: alexa_devices.send_sound
+    continue_on_error: true
+    data:
+      device_id: 6c0c2d8924564dfd020e8167be55902a
+      sound: '{{ [''halloween_wolf'', ''holiday_halloween_ghost'', ''horror_10'',
+        ''halloween_crows'', ''halloween_bats''] | random }}'
+  - repeat:
+      count: 3
+      sequence:
+      - action: switch.turn_on
+        continue_on_error: true
+        target:
+          entity_id: switch.christmas_lights
+      - delay:
+          milliseconds: '{{ range(250, 500) | random }}'
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.christmas_lights
+      - delay:
+          milliseconds: '{{ range(200, 500) | random }}'
+  - alias: Cooldown so back-to-back guests don't retrigger it
+    delay:
+      seconds: 60
+  max_exceeded: silent
+  mode: single
+- id: '1793570400051'
+  alias: Dylan's Lights Knob Step
+  description: 'Knob v2: coalesced encoder detents (signed int) -> 10% per detent'
+  triggers:
+  - topic: home/lights/esp32/brightness/step
+    trigger: mqtt
+  conditions:
+  - '{{ (trigger.payload | int(0)) != 0 }}'
+  actions:
+  - action: light.turn_on
+    data:
+      brightness_step_pct: '{{ ((trigger.payload | int(0)) * 10) | max(-100) | min(100)
+        }}'
+      transition: 0
+    target:
+      entity_id: light.dylan_s_lights_2
+  max: 10
+  mode: queued
+- id: '1793722183518'
+  alias: Christmas Door Jingle
+  description: While Holiday runs anywhere, opening the main door plays the Christmas
+    Jingle. 60 s cooldown.
+  triggers:
+  - target:
+      entity_id: binary_sensor.tz3000_2mbfxlzr_ts0203
+    trigger: door.opened
+  conditions:
+  - condition: template
+    value_template: '{{ ''Holiday'' in expand([''input_select.living_room_effect'',
+      ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+      ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'', ''input_select.living_room_led_effect''])
+      | map(attribute=''state'') | list }}'
+  - condition: state
+    entity_id: input_boolean.christmas_jingle_active
+    state: 'off'
+  actions:
+  - action: script.turn_on
+    target:
+      entity_id: script.christmas_jingle
+  - alias: Cooldown so back-to-back guests don't retrigger it
+    delay:
+      seconds: 60
+  max_exceeded: silent
+  mode: single
+- id: '1793722186083'
+  alias: Christmas Jingle Every ~30 Min
+  description: While Holiday runs anywhere, fire the Christmas Jingle every 30 min
+    with a random 0-5 min offset.
+  triggers:
+  - minutes: /30
+    trigger: time_pattern
+  conditions:
+  - condition: template
+    value_template: '{{ ''Holiday'' in expand([''input_select.living_room_effect'',
+      ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+      ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'', ''input_select.living_room_led_effect''])
+      | map(attribute=''state'') | list }}'
+  actions:
+  - delay:
+      seconds: '{{ range(0, 301) | random }}'
+  - condition: template
+    value_template: '{{ ''Holiday'' in expand([''input_select.living_room_effect'',
+      ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+      ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'', ''input_select.living_room_led_effect''])
+      | map(attribute=''state'') | list }}'
+  - action: script.turn_on
+    target:
+      entity_id: script.christmas_jingle
+  mode: single
+- id: '1793742687669'
+  alias: LR Motion Lights
+  description: Presence turns on living room lights only when dark (<30 lx). 23:00-06:00
+    = dim warm night light, otherwise full. Off 2 min after room clears if this automation
+    turned them on; off after 10 min empty for manually-turned-on lights. Skipped
+    while a Living Room or Apartment light effect is running.
+  triggers:
+  - id: detected
+    target:
+      entity_id: binary_sensor.tze204_laokfqwu_ts0601
+    trigger: occupancy.detected
+  - entity_id: binary_sensor.tze204_laokfqwu_ts0601
+    for:
+      minutes: 2
+    id: cleared
+    to: 'off'
+    trigger: state
+  - entity_id: light.living_room_lights
+    id: lights_off
+    to: 'off'
+    trigger: state
+  - trigger: state
+    entity_id: binary_sensor.tze204_laokfqwu_ts0601
+    to: 'off'
+    for:
+      minutes: 10
+    id: cleared_long
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: detected
+      - condition: state
+        entity_id: light.living_room_lights
+        state: 'off'
+      - condition: state
+        entity_id: input_select.living_room_effect
+        state: 'Off'
+      - condition: state
+        entity_id: input_select.apartment_effect
+        state: 'Off'
+      - below: 30
+        condition: numeric_state
+        entity_id: sensor.tze204_laokfqwu_ts0601_illuminance
+      sequence:
+      - else:
+        - action: light.turn_on
+          alias: Full brightness
+          data:
+            brightness_pct: 100
+            color_temp_kelvin: 2700
+            transition: 1
+          target:
+            entity_id: light.living_room_lights
+        if:
+        - after: '23:00:00'
+          before: 06:00:00
+          condition: time
+        then:
+        - action: light.turn_on
+          alias: Night light
+          data:
+            brightness_pct: 5
+            color_temp_kelvin: 2202
+            transition: 1
+          target:
+            entity_id: light.living_room_lights
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.lr_motion_lights_active
+    - conditions:
+      - condition: trigger
+        id: cleared
+      - condition: state
+        entity_id: input_boolean.lr_motion_lights_active
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        data:
+          transition: 2
+        target:
+          entity_id: light.living_room_lights
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.lr_motion_lights_active
+    - conditions:
+      - condition: trigger
+        id: cleared_long
+      - condition: state
+        entity_id: light.living_room_lights
+        state: 'on'
+      - condition: state
+        entity_id: input_select.living_room_effect
+        state: 'Off'
+      - condition: state
+        entity_id: input_select.apartment_effect
+        state: 'Off'
+      sequence:
+      - alias: Room empty 10 min - turn off any lights
+        action: light.turn_off
+        target:
+          entity_id: light.living_room_lights
+        data:
+          transition: 2
+    - conditions:
+      - condition: trigger
+        id: lights_off
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.lr_motion_lights_active
+  mode: restart
+- id: '1793747111054'
+  alias: Living Room Tablet Camera Offline
+  description: Notifies Dylan's phone if the tablet's IP Webcam server has been unreachable
+    for 5 minutes, and again when it comes back (only after an outage of 5+ min).
+  triggers:
+  - entity_id: sensor.living_room_tablet_video_connections
+    for:
+      minutes: 5
+    id: offline
+    to: unavailable
+    trigger: state
+  - entity_id: sensor.living_room_tablet_video_connections
+    from: unavailable
+    id: back
+    not_to:
+    - unavailable
+    - unknown
+    trigger: state
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: offline
+      sequence:
+      - action: notify.mobile_app_zickus_mobile
+        data:
+          message: IP Webcam on the living room tablet has been unreachable for 5
+            min. Reopen the app and restart the server.
+          title: Tablet camera offline
+    - conditions:
+      - condition: trigger
+        id: back
+      - condition: template
+        value_template: '{{ trigger.platform == ''state'' and (trigger.to_state.last_changed
+          - trigger.from_state.last_changed).total_seconds() >= 300 }}'
+      sequence:
+      - action: notify.mobile_app_zickus_mobile
+        data:
+          message: IP Webcam on the living room tablet is reachable again.
+          title: Tablet camera back online
+  mode: single
+- id: '1793770172540'
+  alias: FX Selectors
+  description: 'Keeps the room effect selectors and the FX room runners in sync: choosing
+    an effect starts (or switches) that room''s runner, Off stops it (FX restores
+    the lights), a runner stopped by FX Reset / Lights Out / a claim flips its selector
+    back to Off, and running effects resume after an HA restart.'
+  triggers:
+  - entity_id:
+    - input_select.living_room_effect
+    - input_select.kitchen_effect
+    - input_select.dylan_s_room_effect
+    - input_select.cole_s_room_effect
+    - input_select.apartment_effect
+    - input_select.dylan_s_strip_effect
+    - input_select.living_room_led_effect
+    id: selector
+    to:
+    trigger: state
+  - entity_id:
+    - script.fx_room_living_room
+    - script.fx_room_kitchen
+    - script.fx_room_dylan_s_room
+    - script.fx_room_cole_s_room
+    - script.fx_room_apartment
+    - script.fx_room_dylan_s_strip
+    - script.fx_room_living_room_led
+    for:
+      seconds: 3
+    id: runner_stopped
+    to: 'off'
+    trigger: state
+  - event: start
+    id: startup
+    trigger: homeassistant
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: selector
+      sequence:
+      - variables:
+          runner: script.fx_room_{{ trigger.entity_id[13:-7] }}
+      - else:
+        - action: script.turn_on
+          target:
+            entity_id: '{{ runner }}'
+        if:
+        - condition: template
+          value_template: '{{ trigger.to_state.state == ''Off'' }}'
+        then:
+        - action: script.turn_off
+          target:
+            entity_id: '{{ runner }}'
+    - conditions:
+      - condition: trigger
+        id: runner_stopped
+      sequence:
+      - variables:
+          selector: input_select.{{ trigger.entity_id[15:] }}_effect
+      - if:
+        - condition: template
+          value_template: '{{ not is_state(selector, ''Off'') }}'
+        then:
+        - action: input_select.select_option
+          data:
+            option: 'Off'
+          target:
+            entity_id: '{{ selector }}'
+    - conditions:
+      - condition: trigger
+        id: startup
+      sequence:
+      - delay:
+          seconds: 30
+      - repeat:
+          for_each:
+          - living_room
+          - kitchen
+          - dylan_s_room
+          - cole_s_room
+          - apartment
+          - dylan_s_strip
+          - living_room_led
+          sequence:
+          - if:
+            - condition: template
+              value_template: '{{ states(''input_select.'' ~ repeat.item ~ ''_effect'')
+                in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+            then:
+            - action: script.turn_on
+              target:
+                entity_id: script.fx_room_{{ repeat.item }}
+            - delay:
+                seconds: 2
+  max: 20
+  mode: parallel
+- id: '1793773290550'
+  alias: FX Shortcut Off
+  description: '"Alexa, turn off <room> <effect>" stops that Alexa shortcut script;
+    this then stops the effect and turns its lights (and any Christmas strings it
+    owned) OFF instead of restoring them. Ignores shortcuts ending because the effect
+    was changed some other way.'
+  triggers:
+  - entity_id:
+    - script.fx_kitchen_rainbow
+    - script.fx_kitchen_spooky
+    - script.fx_kitchen_holiday
+    - script.fx_living_room_rainbow
+    - script.fx_living_room_spooky
+    - script.fx_living_room_holiday
+    - script.fx_dylans_room_rainbow
+    - script.fx_dylans_room_spooky
+    - script.fx_dylans_room_holiday
+    - script.fx_coles_room_rainbow
+    - script.fx_coles_room_spooky
+    - script.fx_coles_room_holiday
+    - script.fx_apartment_rainbow
+    - script.fx_apartment_spooky
+    - script.fx_apartment_holiday
+    - script.fx_dylans_strip_rainbow
+    - script.fx_dylans_strip_spooky
+    - script.fx_dylans_strip_holiday
+    - script.fx_lr_led_rainbow
+    - script.fx_lr_led_spooky
+    - script.fx_lr_led_holiday
+    from: 'on'
+    to: 'off'
+    trigger: state
+  conditions: []
+  actions:
+  - variables:
+      obj: '{{ trigger.entity_id[10:] }}'
+  - variables:
+      room_token: REDACTED
+  - variables:
+      effect: '{{ obj.rsplit(''_'', 1)[1] | title }}'
+  - variables:
+      key: '{{ {''kitchen'': ''kitchen'', ''living_room'': ''living_room'', ''dylans_room'':
+        ''dylan_s_room'', ''coles_room'': ''cole_s_room'', ''apartment'': ''apartment'',
+        ''dylans_strip'': ''dylan_s_strip'', ''lr_led'': ''living_room_led''}[room_token]
+        }}'
+  - variables:
+      selector: input_select.{{ key }}_effect
+  - alias: Only when the effect is still running (i.e. Alexa turned the shortcut off)
+    condition: template
+    value_template: '{{ is_state(selector, effect) }}'
+  - variables:
+      owned: '{{ state_attr(''scene.fx_reg_fx_room_'' ~ key, ''entity_id'') or []
+        }}'
+  - if:
+    - condition: template
+      value_template: '{{ owned | count > 0 }}'
+    then:
+    - action: script.fx_flag_normal
+      continue_on_error: true
+      data:
+        entities: '{{ owned | select(''match'', ''light\.'') | list }}'
+    - action: script.fx_reset
+      alias: Release + stop the effect without restoring
+      data:
+        entities: '{{ owned }}'
+        restore: false
+    - action: homeassistant.turn_off
+      continue_on_error: true
+      target:
+        entity_id: '{{ owned }}'
+  - action: input_select.select_option
+    data:
+      option: 'Off'
+    target:
+      entity_id: '{{ selector }}'
+  max: 10
+  mode: parallel
+- id: '1793773557410'
+  alias: FX Lights Off / On
+  description: If a light running an effect is turned off any other way ("Alexa, turn
+    off kitchen lights", a switch, the app), release it from the effect so it stays
+    off. When such a light is turned back on, bring it up white 100% instead of the
+    last effect color. Ignores the Halloween Scare blackout.
+  triggers:
+  - entity_id:
+    - light.dylan_light1
+    - light.dylan_light2
+    - light.dylan_s_led_strip
+    - light.living_room_led
+    - light.dylans_closet_light
+    - light.hallway_light_2
+    - light.third_reality_inc_3rcb01057z_3
+    - light.third_reality_inc_3rcb01057z_4
+    - light.cole_door_ceiling_bulb
+    - light.cole_street_ceiling_bulb
+    - light.smart_rgbtw_bulb
+    - light.smart_rgbtw_bulb_2
+    from: 'on'
+    id: turned_off
+    to: 'off'
+    trigger: state
+  - entity_id:
+    - light.dylan_light1
+    - light.dylan_light2
+    - light.dylan_s_led_strip
+    - light.living_room_led
+    - light.dylans_closet_light
+    - light.hallway_light_2
+    - light.third_reality_inc_3rcb01057z_3
+    - light.third_reality_inc_3rcb01057z_4
+    - light.cole_door_ceiling_bulb
+    - light.cole_street_ceiling_bulb
+    - light.smart_rgbtw_bulb
+    - light.smart_rgbtw_bulb_2
+    from: 'off'
+    id: turned_on
+    to: 'on'
+    trigger: state
+  conditions: []
+  actions:
+  - variables:
+      light: '{{ trigger.entity_id }}'
+  - variables:
+      owned: '{% set ns = namespace(o=false) %}{% for s in states.scene if s.entity_id.startswith(''scene.fx_reg_'')
+        and light in (s.attributes.entity_id or []) %}{% set ns.o = true %}{% endfor
+        %}{{ ns.o }}'
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: turned_off
+      - condition: template
+        value_template: '{{ owned }}'
+      - condition: state
+        entity_id: input_boolean.halloween_scare_active
+        state: 'off'
+      sequence:
+      - action: script.fx_flag_normal
+        data:
+          entities:
+          - '{{ light }}'
+      - action: script.fx_reset
+        data:
+          entities:
+          - '{{ light }}'
+          restore: false
+      - alias: Let any in-flight effect command land
+        delay:
+          seconds: 2
+      - alias: The effect may have turned it back on before it was released
+        if:
+        - condition: template
+          value_template: '{{ is_state(light, ''on'') }}'
+        then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: '{{ light }}'
+    - conditions:
+      - condition: trigger
+        id: turned_on
+      - condition: template
+        value_template: '{% set f = states.scene[''fx_norm_'' ~ light | replace(''.'',
+          ''_'')] %}{{ not owned and f is not none and (now() - f.last_changed).total_seconds()
+          > 5 }}'
+      sequence:
+      - action: scene.delete
+        continue_on_error: true
+        target:
+          entity_id: scene.fx_norm_{{ light | replace('.', '_') }}
+      - action: light.turn_on
+        continue_on_error: true
+        data:
+          brightness_pct: 100
+          rgb_color:
+          - 255
+          - 255
+          - 255
+        target:
+          entity_id: '{{ light }}'
+  max: 30
+  mode: parallel
+- id: '1795010962897'
+  alias: Alexa Spotty Webhook
+  description: 'Called by the ''spotty'' custom Alexa skill over Nabu Casa. Payload
+    {action: tv_play|tv_open|tv_music|tv_off, ...}. tv_play deep-links the Jellyfin
+    Roku app (592369; Moonfin is 864881) to a Jellyfin item; tv_open switches the
+    Roku app; tv_music plays via Music Assistant on the TV.'
+  triggers:
+  - allowed_methods:
+    - POST
+    local_only: false
+    trigger: webhook
+    webhook_id: REDACTED
+  actions:
+  - if:
+    - condition: state
+      entity_id: media_player.living_room_tv
+      state: 'off'
+    - '{{ act in [''tv_play'', ''tv_open'', ''tv_music''] }}'
+    note: TV must be awake before ECP app launches stick.
+    then:
+    - action: media_player.turn_on
+      target:
+        entity_id: media_player.living_room_tv
+    - timeout:
+        seconds: 15
+      wait_template: '{{ not is_state(''media_player.living_room_tv'', ''off'') }}'
+    - delay:
+        seconds: 3
+  - choose:
+    - conditions:
+      - '{{ act == ''tv_play'' and (req.get(''item_id'') or '''') | length > 0 }}'
+      sequence:
+      - action: media_player.play_media
+        data:
+          extra:
+            content_id: '{{ req.item_id }}'
+            media_type: '{{ req.get(''media_type'', ''movie'') }}'
+          media_content_id: '592369'
+          media_content_type: app
+        target:
+          entity_id: media_player.living_room_tv
+    - conditions:
+      - '{{ act == ''tv_open'' and (req.get(''app'') or '''') | length > 0 }}'
+      sequence:
+      - action: media_player.select_source
+        data:
+          source: '{% set want = req.app | lower %}{% set srcs = state_attr(''media_player.living_room_tv'',
+            ''source_list'') or [] %}{{ (srcs | select(''search'', ''(?i)^'' ~ want)
+            | list + srcs | select(''search'', ''(?i)'' ~ want) | list + [req.app])
+            | first }}'
+        target:
+          entity_id: media_player.living_room_tv
+    - conditions:
+      - '{{ act == ''tv_music'' and (req.get(''query'') or '''') | length > 0 }}'
+      sequence:
+      - action: music_assistant.play_media
+        data:
+          enqueue: replace
+          media_id: '{{ req.query }}'
+          media_type: '{{ req.get(''media_type'', ''track'') }}'
+          radio_mode: '{{ req.get(''media_type'', ''track'') == ''track'' }}'
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+    - conditions:
+      - '{{ act == ''tv_off'' }}'
+      sequence:
+      - action: media_player.turn_off
+        target:
+          entity_id: media_player.living_room_tv
+  max: 3
+  mode: queued
+  variables:
+    act: '{{ (trigger.json if trigger.json is mapping else {}).get(''action'', '''')
+      }}'
+    req: '{{ trigger.json if trigger.json is mapping else {} }}'

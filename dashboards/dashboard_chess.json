@@ -1,0 +1,2011 @@
+{
+  "views": [
+    {
+      "type": "panel",
+      "path": "board",
+      "title": "Board",
+      "icon": "mdi:chess-queen",
+      "cards": [
+        {
+          "type": "custom:mod-card",
+          "style": "ha-card {\n  width: fit-content;\n  margin: auto;\n}\n",
+          "card": {
+            "type": "grid",
+            "title": "Chess Board",
+            "columns": 8,
+            "square": false,
+            "card_mod": {
+              "style": "#root {\n  display: grid !important;\n  grid-gap: 0 !important;\n  gap: 0 !important;\n}\n#root > * {\n  margin: 0 !important;\n  padding: 0 !important;\n}\n"
+            },
+            "cards": [
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-rook",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-knight",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-bishop",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-queen",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-king",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-bishop",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-knight",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-rook",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "black"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-pawn",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-rook",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-knight",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-bishop",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-queen",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-king",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-bishop",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-knight",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#f0d9b5"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "custom:button-card",
+                "icon": "mdi:chess-rook",
+                "styles": {
+                  "card": [
+                    {
+                      "background-color": "#b58863"
+                    },
+                    {
+                      "width": "48px"
+                    },
+                    {
+                      "height": "48px"
+                    },
+                    {
+                      "margin": 0
+                    },
+                    {
+                      "padding": 0
+                    },
+                    {
+                      "border-radius": "REDACTED"
+                    },
+                    {
+                      "box-shadow": "none"
+                    }
+                  ],
+                  "icon": [
+                    {
+                      "color": "white"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

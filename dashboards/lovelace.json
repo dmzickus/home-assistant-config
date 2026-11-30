@@ -1,0 +1,17 @@
+{
+  "strategy": {
+    "type": "original-states",
+    "areas": {
+      "hidden": [
+        "cole_s_room",
+        "dylan_s_bedroom",
+        "gabe_s_room",
+        "kitchen",
+        "living_room",
+        "outside",
+        "workshop",
+        "cd_bathroom"
+      ]
+    }
+  }
+}

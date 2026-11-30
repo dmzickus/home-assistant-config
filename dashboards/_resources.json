@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "id": "f81b933381d543e7a8c07e588dc0e413",
+      "url": "/hacsfiles/lovelace-mushroom/mushroom.js?hacstag=444350375523",
+      "type": "module"
+    },
+    {
+      "id": "7f9286a8ee03487c9cd66c266e5e5cdb",
+      "url": "/hacsfiles/lovelace-card-mod/card-mod.js?hacstag=190927524421",
+      "type": "module"
+    },
+    {
+      "id": "110a873470d54056a1640cca8e6d1879",
+      "url": "/hacsfiles/mini-graph-card/mini-graph-card-bundle.js?hacstag=1512800620130",
+      "type": "module"
+    },
+    {
+      "id": "b9fada35a86c4786a02ce92ddc44e2de",
+      "url": "/hacsfiles/roku-card/roku-card.js?hacstag=164367214124",
+      "type": "module"
+    },
+    {
+      "id": "1da90beb46764be1b4e50c2f10278f2f",
+      "url": "/hacsfiles/button-card/button-card.js?hacstag=146194325701",
+      "type": "module"
+    },
+    {
+      "id": "2cb16f74ece34c388bb5f5fb86c09893",
+      "url": "/hacsfiles/custom-brand-icons/custom-brand-icons.js?hacstag=3668620312026103",
+      "type": "module"
+    },
+    {
+      "id": "ac45ee31e8f741d5ab5396dc7dd7bb9b",
+      "url": "/hacsfiles/lovelace-xiaomi-vacuum-map-card/xiaomi-vacuum-map-card.js?hacstag=193372044241",
+      "type": "module"
+    },
+    {
+      "id": "6f8b961a51844635859aa0e2589036a9",
+      "url": "/hacsfiles/Bubble-Card/bubble-card.js?hacstag=680112919342",
+      "type": "module"
+    },
+    {
+      "id": "8736545c02ba4b729b11e2e7111a5519",
+      "url": "/hacsfiles/ha-threedy-card/threedy-card.js?hacstag=670396689202630",
+      "type": "module"
+    },
+    {
+      "id": "4d2460de151f487da40f0bb4cf9d2757",
+      "url": "/local/ookla_speedtest/ookla-speedtest-card.js?v=3.1.6",
+      "type": "module"
+    },
+    {
+      "id": "4bf4dc419de245be973b259bf0a84ffe",
+      "url": "/local/ookla_speedtest/ookla-speedtest-minimal.js?v=3.1.6",
+      "type": "module"
+    },
+    {
+      "id": "8e617bcb04674e69b8684ae623b65768",
+      "url": "/local/ookla_speedtest/ookla-speedtest-compact.js?v=3.1.6",
+      "type": "module"
+    },
+    {
+      "id": "afbae3643b5746cf9b9fe8d6c2ea881c",
+      "url": "/local/ookla_speedtest/ookla-speedtest-dashboard.js?v=3.1.6",
+      "type": "module"
+    },
+    {
+      "id": "a6603a8759614e9d99b83e62e75d8d15",
+      "url": "/local/ookla_speedtest/ookla-speedtest-card-simple.js?v=3.1.6",
+      "type": "module"
+    }
+  ]
+}

@@ -1,0 +1,2500 @@
+led_strip_scene:
+  alias: LED Strip Scene
+  mode: restart
+  fields:
+    scene:
+      selector:
+        text:
+  sequence:
+  - action: select.select_option
+    target:
+      entity_id: select.dylan_s_led_strip_scene
+    data:
+      option: '{{ scene }}'
+  - delay:
+      milliseconds: 500
+  - action: select.select_option
+    target:
+      entity_id: select.dylan_s_led_strip_mode
+    data:
+      option: Scene
+cole_ac_toggle:
+  sequence:
+  - if:
+    - condition: state
+      entity_id: switch.smart_plug_3
+      state: 'on'
+    then:
+    - type: turn_off
+      device_id: e6ca15576d17c5703666eee8add05dea
+      entity_id: 7caa56ffa81b78095c910f89f203dccc
+      domain: switch
+    - type: turn_off
+      device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
+      entity_id: dd6bae96361b421acaaca380f9746581
+      domain: switch
+    else:
+    - type: turn_on
+      device_id: e6ca15576d17c5703666eee8add05dea
+      entity_id: 7caa56ffa81b78095c910f89f203dccc
+      domain: switch
+    - type: turn_on
+      device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
+      entity_id: dd6bae96361b421acaaca380f9746581
+      domain: switch
+  alias: Cole AC Toggle
+  description: Toggles Coles fans/air conditioning based on whether or not the AC
+    is on
+  icon: mdi:air-filter
+cole_dashboard_ceiling_lights_2:
+  sequence:
+  - if:
+    - condition: state
+      entity_id: input_text.cole_dashboard_ceiling_lights
+      state: 'off'
+    then:
+    - action: input_text.set_value
+      metadata: {}
+      data:
+        value: 'on'
+      target:
+        entity_id: input_text.cole_dashboard_ceiling_lights
+    else:
+    - action: input_text.set_value
+      metadata: {}
+      data:
+        value: 'off'
+      target:
+        entity_id: input_text.cole_dashboard_ceiling_lights
+  alias: Cole Dashboard Ceiling Lights
+  description: ''
+set_light_to_warm_white_2700k:
+  alias: Cole Lights Set Temp
+  description: ''
+  icon: mdi:sun-thermometer
+  fields:
+    light_entity:
+      name: Light Entity
+      description: The light entity to set the color temperature for.
+      required: true
+      selector:
+        entity:
+          domain: light
+  sequence:
+  - target:
+      entity_id: '{{ light_entity }}'
+    data:
+      kelvin: 2700
+    action: light.turn_on
+intruder_alert_living_room:
+  sequence:
+  - repeat:
+      count: 100
+      sequence:
+      - parallel:
+        - action: light.turn_on
+          metadata: {}
+          data:
+            rgb_color:
+            - 255
+            - 0
+            - 0
+            brightness_pct: 100
+          target:
+            entity_id: light.third_reality_inc_3rcb01057z_3
+        - action: light.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: light.third_reality_inc_3rcb01057z_4
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 250
+      - parallel:
+        - action: light.turn_on
+          metadata: {}
+          data:
+            rgb_color:
+            - 0
+            - 0
+            - 255
+            brightness_pct: 100
+          target:
+            entity_id: light.third_reality_inc_3rcb01057z_4
+        - action: light.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: light.third_reality_inc_3rcb01057z_3
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 250
+  - action: light.turn_on
+    metadata: {}
+    data:
+      rgb_color:
+      - 255
+      - 255
+      - 255
+      brightness_pct: 100
+    target:
+      entity_id: light.living_room_lights
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.living_room_lights
+  alias: Intruder Alert Living Room
+  description: ''
+intruder_alert_kitchen:
+  sequence:
+  - repeat:
+      count: 100
+      sequence:
+      - parallel:
+        - action: light.turn_on
+          metadata: {}
+          data:
+            rgb_color:
+            - 255
+            - 0
+            - 0
+            brightness_pct: 100
+          target:
+            entity_id: light.kitchen_light_1
+        - action: light.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: light.kitchen_light_2
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 250
+      - parallel:
+        - action: light.turn_on
+          metadata: {}
+          data:
+            rgb_color:
+            - 0
+            - 0
+            - 255
+            brightness_pct: 100
+          target:
+            entity_id: light.kitchen_light_2
+        - action: light.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: light.kitchen_light_1
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 250
+  - action: light.turn_on
+    metadata: {}
+    data:
+      rgb_color:
+      - 255
+      - 255
+      - 255
+      brightness_pct: 100
+    target:
+      entity_id: light.kitchen_lights
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.kitchen_lights
+  alias: Intruder Alert Kitchen
+  description: ''
+intruder_alarm:
+  sequence:
+  - parallel:
+    - action: script.test_youtube
+      metadata: {}
+      data:
+        entity_name: living_room_tv
+        video_id: 'ZMJJH5KD7kQ '
+    - action: script.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id:
+        - script.intruder_alert_kitchen
+        - script.intruder_alert_living_room
+  alias: Intruder Alarm
+  description: ''
+cole_tv_dashboard_button:
+  sequence:
+  - type: toggle
+    device_id: ea7674dc23a6f3ad41d4c3ac6f9121cd
+    entity_id: 64f9b096c9bc22fd218902472beda097
+    domain: switch
+  - if:
+    - condition: device
+      type: is_on
+      device_id: ea7674dc23a6f3ad41d4c3ac6f9121cd
+      entity_id: 64f9b096c9bc22fd218902472beda097
+      domain: switch
+    then:
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 35
+        milliseconds: 0
+    - type: toggle
+      device_id: 456c692e0f278608481ad826f0030779
+      entity_id: 0e4e800f682309bc9a980688fb48fc5f
+      domain: remote
+  alias: Cole TV dashboard Button
+  description: ''
+gabe_lights_script:
+  sequence:
+  - if:
+    - condition: state
+      entity_id: light.gabe_s_lights
+      state: 'on'
+    then:
+    - action: light.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: light.gabe_s_lights
+    else:
+    - action: light.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: light.gabe_s_lights
+  alias: Gabe Lights Script
+  description: ''
+gabe_s_ceiling_toggle:
+  sequence:
+  - action: light.toggle
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.gabe_s_lights
+  alias: Gabe’s ceiling toggle
+  description: ''
+christmas_lights_toggle:
+  sequence:
+  - if:
+    - condition: state
+      state: 'on'
+      entity_id: switch.third_reality_inc_3rsp019bz
+    then:
+    - action: scene.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: scene.christmas_off
+    else:
+    - action: scene.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: scene.christmas_lights
+  alias: Christmas Lights script
+  description: ''
+  icon: mdi:string-lights
+intruder_alert_dylan:
+  sequence:
+  - repeat:
+      count: 100
+      sequence:
+      - parallel:
+        - action: light.turn_on
+          metadata: {}
+          data:
+            rgb_color:
+            - 255
+            - 0
+            - 0
+            brightness_pct: 100
+          target:
+            entity_id: light.dylan_light1
+        - action: light.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: light.dylan_light2
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 250
+      - parallel:
+        - action: light.turn_on
+          metadata: {}
+          data:
+            rgb_color:
+            - 0
+            - 0
+            - 255
+            brightness_pct: 100
+          target:
+            entity_id: light.dylan_light2
+        - action: light.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: light.dylan_light1
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 250
+  - action: light.turn_on
+    metadata: {}
+    data:
+      rgb_color:
+      - 255
+      - 255
+      - 255
+      brightness_pct: 100
+    target:
+      entity_id: light.dylan_s_lights_2
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.dylan_s_lights_2
+  alias: Intruder Alert Dylan
+  description: ''
+led_lr_intruder_alarm:
+  sequence:
+  - repeat:
+      count: 100
+      sequence:
+      - action: light.turn_on
+        metadata: {}
+        target:
+          entity_id: light.led_living_room_led_living_room
+        data:
+          rgb_color:
+          - 255
+          - 0
+          - 0
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 300
+      - action: light.turn_on
+        metadata: {}
+        target:
+          entity_id: light.led_living_room_led_living_room
+        data:
+          rgb_color:
+          - 0
+          - 0
+          - 255
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 0
+          milliseconds: 300
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.led_living_room_led_living_room
+    data:
+      rgb_color:
+      - 255
+      - 255
+      - 255
+  - action: light.turn_off
+    metadata: {}
+    target:
+      entity_id: light.led_living_room_led_living_room
+    data: {}
+  alias: LED LR Intruder Alarm
+  description: ''
+halloween_scare:
+  alias: Halloween Scare
+  description: Blackout, spooky Echo sound over the music, Christmas-light flashes,
+    then lights back (spooky colors on rooms running Spooky, otherwise restored).
+    Music keeps playing.
+  icon: mdi:ghost
+  max_exceeded: silent
+  mode: single
+  sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.halloween_scare_active
+  - alias: Snapshot when run on its own (Spooky not running anywhere)
+    if:
+    - condition: template
+      value_template: '{{ not (''Spooky'' in expand([''input_select.living_room_effect'',
+        ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+        ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'',
+        ''input_select.living_room_led_effect'']) | map(attribute=''state'') | list)
+        }}'
+    then:
+    - action: scene.create
+      continue_on_error: true
+      data:
+        scene_id: scare_restore
+        snapshot_entities: '{{ (lights + [''switch.christmas_lights'']) | select(''has_value'')
+          | list }}'
+  - variables:
+      live: '{% set ns = namespace(l=[]) %}{% for k in [''living_room'', ''kitchen'',
+        ''dylan_s_room'', ''cole_s_room'', ''apartment'', ''dylan_s_strip'', ''living_room_led'']
+        if is_state(''input_select.'' ~ k ~ ''_effect'', ''Spooky'') %}{% set ns.l
+        = ns.l + (state_attr(''scene.fx_reg_fx_room_'' ~ k, ''entity_id'') or [])
+        %}{% endfor %}{% set fx = ns.l | select(''match'', ''light\.'') | unique |
+        list %}{{ fx if fx else (lights | select(''has_value'') | list) }}'
+      sound: '{{ sounds | random }}'
+      lr_vol: '{{ state_attr(''media_player.living_room_echo'', ''volume_level'')
+        | float(0.35) }}'
+      k_vol: '{{ state_attr(''media_player.dylan_s_bedroom_dylan_s_echo_dot'', ''volume_level'')
+        | float(0.3) }}'
+  - alias: Volume up for the sound
+    parallel:
+    - action: media_player.volume_set
+      continue_on_error: true
+      target:
+        entity_id: media_player.living_room_echo
+      data:
+        volume_level: '{{ [lr_vol + 0.2, 1] | min | round(2) }}'
+    - action: media_player.volume_set
+      continue_on_error: true
+      target:
+        entity_id: media_player.dylan_s_bedroom_dylan_s_echo_dot
+      data:
+        volume_level: '{{ [k_vol + 0.2, 1] | min | round(2) }}'
+  - alias: Spooky sound
+    repeat:
+      for_each: '{{ speakers }}'
+      sequence:
+      - action: alexa_devices.send_sound
+        continue_on_error: true
+        data:
+          device_id: '{{ repeat.item }}'
+          sound: '{{ sound }}'
+  - alias: Let the cloud sound catch up
+    delay:
+      milliseconds: 800
+  - action: light.turn_off
+    alias: Blackout
+    continue_on_error: true
+    data:
+      transition: 0
+    target:
+      entity_id: '{{ live }}'
+  - action: switch.turn_off
+    continue_on_error: true
+    target:
+      entity_id: switch.christmas_lights
+  - alias: Lightning flashes
+    repeat:
+      count: 3
+      sequence:
+      - action: switch.turn_on
+        continue_on_error: true
+        target:
+          entity_id: switch.christmas_lights
+      - delay:
+          milliseconds: '{{ range(250, 500) | random }}'
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.christmas_lights
+      - delay:
+          milliseconds: '{{ range(200, 700) | random }}'
+  - alias: 'Lights back: spooky colors if Spooky is running, otherwise restore the
+      lights'
+    if:
+    - condition: template
+      value_template: '{{ ''Spooky'' in expand([''input_select.living_room_effect'',
+        ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+        ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'',
+        ''input_select.living_room_led_effect'']) | map(attribute=''state'') | list
+        }}'
+    then:
+    - alias: Lights back
+      repeat:
+        for_each: '{{ live }}'
+        sequence:
+        - action: light.turn_on
+          continue_on_error: true
+          data:
+            brightness_pct: '{{ range(35, 80) | random }}'
+            rgb_color: '{{ palette | random }}'
+            transition: 1
+          target:
+            entity_id: '{{ repeat.item }}'
+    else:
+    - action: scene.turn_on
+      continue_on_error: true
+      data:
+        transition: 1
+      target:
+        entity_id: scene.scare_restore
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.halloween_scare_active
+  - alias: Volume back
+    parallel:
+    - action: media_player.volume_set
+      continue_on_error: true
+      target:
+        entity_id: media_player.living_room_echo
+      data:
+        volume_level: '{{ lr_vol }}'
+    - action: media_player.volume_set
+      continue_on_error: true
+      target:
+        entity_id: media_player.dylan_s_bedroom_dylan_s_echo_dot
+      data:
+        volume_level: '{{ k_vol }}'
+  variables:
+    lights:
+    - light.living_room_lights
+    - light.kitchen_lights_2
+    - light.living_room_led
+    - light.dylan_s_lights_2
+    - light.dylan_s_led_strip
+    - light.cole_ceiling_lights
+    - light.smart_rgbtw_bulb
+    - light.smart_rgbtw_bulb_2
+    palette:
+    - - 255
+      - 100
+      - 0
+    - - 255
+      - 50
+      - 0
+    - - 128
+      - 0
+      - 255
+    - - 80
+      - 0
+      - 150
+    - - 190
+      - 0
+      - 190
+    sounds:
+    - halloween_wolf
+    - holiday_halloween_ghost
+    - horror_10
+    - halloween_crows
+    - halloween_bats
+    speakers:
+    - 6c0c2d8924564dfd020e8167be55902a
+    - 8f7e92c94518ddb199bdfca18e748937
+halloween_music:
+  alias: Halloween Music
+  description: Ask Alexa to play something from Spotify on the Everywhere group. Alexa
+    does the search.
+  fields:
+    query:
+      default: a Halloween party playlist
+      description: Song, artist, album or playlist, as you'd say it to Alexa
+      example: Monster Mash by Bobby Pickett
+      name: What to play
+      selector:
+        text: {}
+  icon: mdi:music
+  mode: restart
+  sequence:
+  - action: alexa_devices.send_text_command
+    data:
+      device_id: 6c0c2d8924564dfd020e8167be55902a
+      text_command: play {{ query | default('a Halloween party playlist') }} on Spotify
+        on Everywhere
+test_youtube:
+  alias: Play Youtube Video
+  description: Turn on the specified roku tv, open youtube, select the profile, and
+    play the video
+  variables:
+    entity_name: smaller_roku_tv
+    video_id: gOptyLanxq4
+  fields:
+    entity_name:
+      selector:
+        text:
+      default: living_room_tv
+    video_id:
+      name: Video ID
+      description: The YouTube video ID
+      example: gOptyLanxq4
+      default: 'ZMJJH5KD7kQ '
+      selector:
+        text:
+  sequence:
+  - variables:
+      mp_entity: media_player.{{ entity_name }}
+      r_entity: remote.{{ entity_name }}
+  - if:
+    - condition: template
+      value_template: '{{ states(r_entity) == ''off''  }}'
+    then:
+    - data:
+        entity_id: '{{ r_entity }}'
+      action: remote.turn_on
+  - data:
+      entity_id: '{{ mp_entity }}'
+      extra:
+        content_id: '{{ video_id }}'
+        content_type: live
+      media:
+        media_content_id: 837
+        media_content_type: app
+        metadata: {}
+    action: media_player.play_media
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 30
+      milliseconds: 0
+  - if:
+    - condition: not
+      conditions:
+      - condition: template
+        value_template: '{{states( mp_entity ) == ''playing''}}'
+    then:
+    - data:
+        command:
+        - enter
+        entity_id: '{{ r_entity }}'
+      action: remote.send_command
+  icon: mdi:youtube
+  mode: parallel
+lights_out:
+  alias: Lights Out
+  description: Turns off the shared-space lights (living room, LED, kitchen, bathroom).
+    Used by Alexa, the Living Room button long-press, and the Apartment dashboard.
+    Releases them from running light effects first so effects do not turn them back
+    on.
+  icon: mdi:lightbulb-group-off
+  mode: single
+  sequence:
+  - alias: Lights coming off an effect will come back white 100%
+    action: script.fx_flag_normal
+    continue_on_error: true
+    data:
+      entities:
+      - light.living_room_lights
+      - light.living_room_led
+      - light.kitchen_lights_2
+      - light.bathroom_light
+  - alias: Take these lights back from any running effect without restoring them
+    action: script.fx_reset
+    continue_on_error: true
+    data:
+      entities:
+      - light.living_room_lights
+      - light.living_room_led
+      - light.kitchen_lights_2
+      - light.bathroom_light
+      restore: false
+  - action: light.turn_off
+    continue_on_error: true
+    note: continue_on_error so one offline light doesn't stop the rest from turning
+      off.
+    target:
+      entity_id:
+      - light.living_room_lights
+      - light.living_room_led
+      - light.kitchen_lights_2
+      - light.bathroom_light
+halloween_music_stop:
+  alias: Music Stop
+  description: Ask Alexa to stop playback on the Everywhere group.
+  icon: mdi:music-off
+  mode: single
+  sequence:
+  - action: alexa_devices.send_text_command
+    data:
+      device_id: 6c0c2d8924564dfd020e8167be55902a
+      text_command: stop music on Everywhere
+christmas_jingle:
+  alias: Christmas Jingle
+  description: Bells over the music, a red/green chase with the Christmas strings
+    sparkling, then back to Christmas colors on rooms running Holiday (otherwise restored).
+    Music keeps playing.
+  icon: mdi:bell-ring
+  max_exceeded: silent
+  mode: single
+  sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.christmas_jingle_active
+  - alias: Snapshot when run on its own (Holiday not running anywhere)
+    if:
+    - condition: template
+      value_template: '{{ not (''Holiday'' in expand([''input_select.living_room_effect'',
+        ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+        ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'',
+        ''input_select.living_room_led_effect'']) | map(attribute=''state'') | list)
+        }}'
+    then:
+    - action: scene.create
+      continue_on_error: true
+      data:
+        scene_id: jingle_restore
+        snapshot_entities: '{{ (lights + strings) | select(''has_value'') | list }}'
+  - variables:
+      live: '{% set ns = namespace(l=[]) %}{% for k in [''living_room'', ''kitchen'',
+        ''dylan_s_room'', ''cole_s_room'', ''apartment'', ''dylan_s_strip'', ''living_room_led'']
+        if is_state(''input_select.'' ~ k ~ ''_effect'', ''Holiday'') %}{% set ns.l
+        = ns.l + (state_attr(''scene.fx_reg_fx_room_'' ~ k, ''entity_id'') or [])
+        %}{% endfor %}{% set fx = ns.l | select(''match'', ''light\.'') | unique |
+        list %}{{ fx if fx else (lights | select(''has_value'') | list) }}'
+      lr_vol: '{{ state_attr(''media_player.living_room_echo'', ''volume_level'')
+        | float(0.35) }}'
+      sound: '{{ sounds | random }}'
+  - action: media_player.volume_set
+    alias: Volume up for the sound
+    continue_on_error: true
+    data:
+      volume_level: '{{ [lr_vol + 0.2, 1] | min | round(2) }}'
+    target:
+      entity_id: media_player.living_room_echo
+  - alias: Bells
+    repeat:
+      for_each: '{{ speakers }}'
+      sequence:
+      - action: alexa_devices.send_sound
+        continue_on_error: true
+        data:
+          device_id: '{{ repeat.item }}'
+          sound: '{{ sound }}'
+  - alias: Let the cloud sound catch up
+    delay:
+      milliseconds: 800
+  - alias: Red/green chase
+    repeat:
+      count: 4
+      sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        data:
+          brightness_pct: 90
+          rgb_color: '{{ [255, 0, 0] if repeat.index is odd else [0, 200, 40] }}'
+          transition: 0
+        target:
+          entity_id: '{{ live }}'
+      - action: switch.toggle
+        continue_on_error: true
+        target:
+          entity_id: '{{ strings }}'
+      - delay:
+          milliseconds: 600
+  - action: switch.turn_on
+    continue_on_error: true
+    target:
+      entity_id: '{{ strings }}'
+  - alias: Back to Christmas colors if Holiday is running, otherwise restore the lights
+    if:
+    - condition: template
+      value_template: '{{ ''Holiday'' in expand([''input_select.living_room_effect'',
+        ''input_select.kitchen_effect'', ''input_select.dylan_s_room_effect'', ''input_select.cole_s_room_effect'',
+        ''input_select.apartment_effect'', ''input_select.dylan_s_strip_effect'',
+        ''input_select.living_room_led_effect'']) | map(attribute=''state'') | list
+        }}'
+    then:
+    - alias: Back to Christmas colors
+      repeat:
+        for_each: '{{ live }}'
+        sequence:
+        - action: light.turn_on
+          continue_on_error: true
+          data:
+            brightness_pct: '{{ range(40, 85) | random }}'
+            rgb_color: '{{ palette | random }}'
+            transition: 1
+          target:
+            entity_id: '{{ repeat.item }}'
+    else:
+    - action: scene.turn_on
+      continue_on_error: true
+      data:
+        transition: 1
+      target:
+        entity_id: scene.jingle_restore
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.christmas_jingle_active
+  - action: media_player.volume_set
+    alias: Volume back
+    continue_on_error: true
+    data:
+      volume_level: '{{ lr_vol }}'
+    target:
+      entity_id: media_player.living_room_echo
+  variables:
+    lights:
+    - light.living_room_lights
+    - light.kitchen_lights_2
+    - light.living_room_led
+    - light.dylan_s_lights_2
+    - light.dylan_s_led_strip
+    - light.cole_ceiling_lights
+    - light.smart_rgbtw_bulb
+    - light.smart_rgbtw_bulb_2
+    palette:
+    - - 255
+      - 0
+      - 0
+    - - 200
+      - 0
+      - 20
+    - - 0
+      - 200
+      - 40
+    - - 0
+      - 140
+      - 30
+    - - 255
+      - 170
+      - 90
+    - - 255
+      - 140
+      - 0
+    sounds:
+    - christmas_05
+    - bell_02
+    - amzn_sfx_church_bell_1x_02
+    - amzn_sfx_doorbell_chime_02
+    speakers:
+    - 6c0c2d8924564dfd020e8167be55902a
+    - 8f7e92c94518ddb199bdfca18e748937
+    strings:
+    - switch.christmas_lights
+    - switch.third_reality_inc_3rsp019bz
+christmas_music:
+  alias: Christmas Music
+  description: Ask Alexa to play something from Spotify on the Everywhere group. Alexa
+    does the search.
+  fields:
+    query:
+      default: a Christmas party playlist
+      description: Song, artist, album or playlist, as you'd say it to Alexa
+      example: All I Want for Christmas Is You
+      name: What to play
+      selector:
+        text: {}
+  icon: mdi:music
+  mode: restart
+  sequence:
+  - action: alexa_devices.send_text_command
+    data:
+      device_id: 6c0c2d8924564dfd020e8167be55902a
+      text_command: play {{ query | default('a Christmas party playlist') }} on Spotify
+        on Everywhere
+fx_begin:
+  alias: FX Begin
+  description: 'Call as the FIRST step of any light/switch effect script: snapshots
+    each bulb (groups expanded) once, registers what the effect owns, and starts a
+    watcher that restores everything when the effect stops.'
+  fields:
+    effect:
+      description: The calling script's entity_id. From inside an effect use {{ this.entity_id
+        }}.
+      name: Effect script
+      required: true
+      selector:
+        entity:
+          domain: script
+    lights:
+      description: Entities the effect changes. Groups are expanded to their members.
+      name: Lights / switches
+      required: true
+      selector:
+        entity:
+          domain:
+          - light
+          - switch
+          multiple: true
+    releasable:
+      name: Releasable
+      description: True if the effect re-checks its FX registration before each command,
+        so FX Reset can take back one room while it keeps running elsewhere.
+      required: false
+      default: false
+      selector:
+        boolean: {}
+  icon: mdi:camera-burst
+  max: 25
+  mode: parallel
+  sequence:
+  - variables:
+      targets: '{{ expand(lights) | map(attribute=''entity_id'') | select(''match'',
+        ''(light|switch)\.'') | unique | list }}'
+  - alias: A light claimed by a new effect no longer needs the come-back-white flag
+    repeat:
+      for_each: '{{ targets }}'
+      sequence:
+      - if:
+        - condition: template
+          value_template: '{{ expand(''scene.fx_norm_'' ~ repeat.item | replace(''.'',
+            ''_'')) | count > 0 }}'
+        then:
+        - action: scene.delete
+          continue_on_error: true
+          target:
+            entity_id: scene.fx_norm_{{ repeat.item | replace('.', '_') }}
+  - alias: Snapshot each entity unless an earlier effect already holds its original
+      state
+    repeat:
+      for_each: '{{ targets }}'
+      sequence:
+      - if:
+        - condition: template
+          value_template: '{{ has_value(repeat.item) and expand(''scene.fx_snap_''
+            ~ repeat.item | replace(''.'', ''_'')) | count == 0 }}'
+        then:
+        - action: scene.create
+          continue_on_error: true
+          data:
+            scene_id: fx_snap_{{ repeat.item | replace('.', '_') }}
+            snapshot_entities: '{{ [repeat.item] }}'
+  - action: scene.create
+    alias: Register which entities this effect owns
+    data:
+      scene_id: fx_reg_{{ effect | replace('script.', '') }}
+      snapshot_entities: '{{ (targets + (state_attr(''scene.fx_reg_'' ~ effect | replace(''script.'',
+        ''''), ''entity_id'') or [])) | unique | list }}'
+  - if:
+    - condition: template
+      value_template: '{{ releasable | default(false) }}'
+    then:
+    - action: scene.create
+      continue_on_error: true
+      data:
+        scene_id: fx_rel_{{ effect | replace('script.', '') }}
+        snapshot_entities: '{{ [effect] }}'
+  - action: script.turn_on
+    data:
+      variables:
+        effect: '{{ effect }}'
+    target:
+      entity_id: script.fx_watch
+fx_watch:
+  alias: FX Watch
+  description: Started by FX Begin. Waits for an effect script to stop, then restores
+    the entities it owned (skipping any another running effect still owns) and cleans
+    up its snapshots.
+  fields:
+    effect:
+      name: Effect script
+      required: true
+      selector:
+        entity:
+          domain: script
+  icon: mdi:eye-outline
+  max: 30
+  mode: parallel
+  sequence:
+  - alias: Wait until the effect is really stopped (ignores a mode:restart blip)
+    repeat:
+      sequence:
+      - wait_template: '{{ is_state(effect, ''off'') }}'
+      - delay:
+          seconds: 1
+      until:
+      - condition: template
+        value_template: '{{ is_state(effect, ''off'') }}'
+  - variables:
+      reg: scene.fx_reg_{{ effect | replace('script.', '') }}
+  - variables:
+      mine: '{{ state_attr(reg, ''entity_id'') or [] }}'
+  - variables:
+      covered: '{% set ns = namespace(c=[]) %}{% for s in states.scene if s.entity_id.startswith(''scene.fx_reg_'')
+        and s.entity_id != reg and is_state(''script.'' ~ s.entity_id[13:], ''on'')
+        %}{% set ns.c = ns.c + (s.attributes.entity_id or []) %}{% endfor %}{{ ns.c
+        | unique | list }}'
+  - variables:
+      snaps: '{% set ns = namespace(s=[]) %}{% for e in mine if e not in covered %}{%
+        set sid = ''scene.fx_snap_'' ~ e | replace(''.'', ''_'') %}{% if expand(sid)
+        | count > 0 %}{% set ns.s = ns.s + [sid] %}{% endif %}{% endfor %}{{ ns.s
+        }}'
+  - alias: Release ownership first so any in-flight soft fade stops
+    repeat:
+      for_each: '{{ [reg, reg | replace(''fx_reg_'', ''fx_rel_'')] }}'
+      sequence:
+      - action: scene.delete
+        continue_on_error: true
+        target:
+          entity_id: '{{ repeat.item }}'
+  - delay:
+      milliseconds: 700
+  - if:
+    - condition: template
+      value_template: '{{ snaps | count > 0 }}'
+    then:
+    - action: scene.turn_on
+      continue_on_error: true
+      data:
+        transition: 1
+      target:
+        entity_id: '{{ snaps }}'
+  - alias: Clean up restored snapshots
+    repeat:
+      for_each: '{{ snaps }}'
+      sequence:
+      - action: scene.delete
+        continue_on_error: true
+        target:
+          entity_id: '{{ repeat.item }}'
+fx_reset:
+  alias: FX Reset
+  description: Takes an area (or entities, or everything if neither is given) back
+    from running effects. Releasable effects keep running elsewhere; others are stopped
+    (their other rooms restore via FX Watch). The targeted bulbs are restored, or
+    with restore=false just released (used by Lights Out).
+  fields:
+    area:
+      description: Leave area and entities blank to reset everything.
+      name: Area
+      required: false
+      selector:
+        area: {}
+    entities:
+      name: Entities
+      required: false
+      selector:
+        entity:
+          domain:
+          - light
+          - switch
+          multiple: true
+    restore:
+      default: true
+      description: Put the targeted bulbs back how they were. Off = just release them
+        (e.g. before turning them off).
+      name: Restore
+      required: false
+      selector:
+        boolean: {}
+    keep:
+      name: Keep
+      description: FX instances (script entity_ids) to leave untouched, e.g. the runner
+        that is claiming these lights.
+      required: false
+      selector:
+        entity:
+          domain: script
+          multiple: true
+  icon: mdi:restore
+  max: 5
+  mode: queued
+  sequence:
+  - variables:
+      area_sel: '{{ area | default('''') }}'
+  - variables:
+      ent_sel: '{{ entities | default([]) }}'
+  - variables:
+      restore_sel: '{{ restore | default(true) }}'
+  - variables:
+      all_mode: '{{ not area_sel and not ent_sel }}'
+  - variables:
+      targets: '{% if area_sel %}{{ expand(area_entities(area_sel)) | map(attribute=''entity_id'')
+        | list }}{% elif ent_sel %}{{ expand(ent_sel) | map(attribute=''entity_id'')
+        | list }}{% else %}{% set ns = namespace(t=[]) %}{% for s in states.scene
+        if s.entity_id.startswith(''scene.fx_reg_'') or s.entity_id.startswith(''scene.fx_snap_'')
+        %}{% set ns.t = ns.t + (s.attributes.entity_id or []) %}{% endfor %}{{ ns.t
+        | unique | list }}{% endif %}'
+  - variables:
+      keep_regs: '{{ (keep | default([])) | map(''replace'', ''script.'', ''scene.fx_reg_'')
+        | list }}'
+  - variables:
+      hit_regs: '{{ states.scene | selectattr(''entity_id'', ''match'', ''scene\.fx_reg_'')
+        | map(attribute=''entity_id'') | reject(''in'', keep_regs) | list }}'
+  - alias: Take the targeted bulbs out of each effect; stop effects that can't keep
+      going without them
+    repeat:
+      for_each: '{{ hit_regs }}'
+      sequence:
+      - variables:
+          obj: '{{ repeat.item[13:] }}'
+      - variables:
+          owned: '{{ state_attr(repeat.item, ''entity_id'') or [] }}'
+      - variables:
+          remaining: '{{ owned | reject(''in'', targets) | list }}'
+      - variables:
+          releasable: '{{ expand(''scene.fx_rel_'' ~ obj) | count > 0 }}'
+      - if:
+        - condition: template
+          value_template: '{{ remaining | count != owned | count }}'
+        then:
+        - else:
+          - action: scene.delete
+            continue_on_error: true
+            target:
+              entity_id: '{{ repeat.item }}'
+          if:
+          - condition: template
+            value_template: '{{ remaining | count > 0 }}'
+          then:
+          - action: scene.create
+            continue_on_error: true
+            data:
+              scene_id: fx_reg_{{ obj }}
+              snapshot_entities: '{{ remaining }}'
+        - if:
+          - condition: template
+            value_template: '{{ not (releasable and remaining | count > 0) and is_state(''script.''
+              ~ obj, ''on'') }}'
+          then:
+          - action: script.turn_off
+            continue_on_error: true
+            target:
+              entity_id: script.{{ obj }}
+  - delay:
+      milliseconds: 500
+  - variables:
+      covered: '{% set ns = namespace(c=[]) %}{% for s in states.scene if s.entity_id.startswith(''scene.fx_reg_'')
+        and is_state(''script.'' ~ s.entity_id[13:], ''on'') %}{% set ns.c = ns.c
+        + (s.attributes.entity_id or []) %}{% endfor %}{{ ns.c | unique | list }}'
+  - variables:
+      snaps: '{% set ns = namespace(o=[]) %}{% for s in states.scene if s.entity_id.startswith(''scene.fx_snap_'')
+        %}{% set e = (s.attributes.entity_id or [''''])[0] %}{% if e in targets and
+        e not in covered %}{% set ns.o = ns.o + [s.entity_id] %}{% endif %}{% endfor
+        %}{{ ns.o }}'
+  - if:
+    - condition: template
+      value_template: '{{ restore_sel and snaps | count > 0 }}'
+    then:
+    - action: scene.turn_on
+      continue_on_error: true
+      data:
+        transition: 1
+      target:
+        entity_id: '{{ snaps }}'
+  - repeat:
+      for_each: '{{ snaps }}'
+      sequence:
+      - action: scene.delete
+        continue_on_error: true
+        target:
+          entity_id: '{{ repeat.item }}'
+reset_all_lights:
+  alias: Reset Everything
+  description: Stops every running light effect and restores the lights; the living
+    room, kitchen and Dylan's room also go back to normal if something other than
+    an effect changed them.
+  icon: mdi:lightbulb-auto
+  mode: single
+  sequence:
+  - action: script.fx_reset
+    data: {}
+  - action: script.reset_living_room_lights
+  - action: script.reset_kitchen_lights
+  - action: script.reset_dylans_lights
+reset_living_room_lights:
+  alias: Reset Living Room
+  description: 'Stops any effect touching the living room and restores its lights.
+    Bulbs that weren''t under an effect go back to normal: warm 2700K, full brightness
+    (same as LR Motion).'
+  icon: mdi:sofa-outline
+  mode: single
+  sequence:
+  - variables:
+      unsnapped: '{{ bulbs | reject(''in'', states.scene | selectattr(''entity_id'',
+        ''match'', ''scene\.fx_snap_'') | map(attribute=''attributes.entity_id'')
+        | map(''first'') | list) | list }}'
+  - action: script.fx_reset
+    data:
+      area: '{{ area }}'
+  - variables:
+      to_normal: '{{ unsnapped | select(''is_state'', ''on'') | list }}'
+  - if:
+    - condition: template
+      value_template: '{{ to_normal | count > 0 }}'
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      data: '{{ normal }}'
+      target:
+        entity_id: '{{ to_normal }}'
+  variables:
+    area: living_room
+    bulbs:
+    - light.third_reality_inc_3rcb01057z_3
+    - light.third_reality_inc_3rcb01057z_4
+    normal:
+      brightness_pct: 100
+      color_temp_kelvin: 2700
+      transition: 1
+reset_kitchen_lights:
+  alias: Reset Kitchen
+  description: 'Stops any effect touching the kitchen and restores its lights. Bulbs
+    that weren''t under an effect go back to normal: white, full brightness.'
+  icon: mdi:countertop-outline
+  mode: single
+  sequence:
+  - variables:
+      unsnapped: '{{ bulbs | reject(''in'', states.scene | selectattr(''entity_id'',
+        ''match'', ''scene\.fx_snap_'') | map(attribute=''attributes.entity_id'')
+        | map(''first'') | list) | list }}'
+  - action: script.fx_reset
+    data:
+      area: '{{ area }}'
+  - variables:
+      to_normal: '{{ unsnapped | select(''is_state'', ''on'') | list }}'
+  - if:
+    - condition: template
+      value_template: '{{ to_normal | count > 0 }}'
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      data: '{{ normal }}'
+      target:
+        entity_id: '{{ to_normal }}'
+  variables:
+    area: kitchen
+    bulbs:
+    - light.dylans_closet_light
+    - light.hallway_light_2
+    normal:
+      brightness_pct: 100
+      rgb_color:
+      - 255
+      - 255
+      - 255
+      transition: 1
+reset_dylans_lights:
+  alias: Reset Dylan's Room
+  description: 'Stops any effect touching Dylan''s bedroom and restores its lights.
+    Bulbs that weren''t under an effect (e.g. Alexa changed their color) go back to
+    normal: white, full brightness.'
+  icon: mdi:bed-outline
+  mode: single
+  sequence:
+  - variables:
+      unsnapped: '{{ bulbs | reject(''in'', states.scene | selectattr(''entity_id'',
+        ''match'', ''scene\.fx_snap_'') | map(attribute=''attributes.entity_id'')
+        | map(''first'') | list) | list }}'
+  - action: script.fx_reset
+    data:
+      area: '{{ area }}'
+  - alias: Anything FX didn't have a snapshot for goes back to normal
+    variables:
+      to_normal: '{{ unsnapped | select(''is_state'', ''on'') | list }}'
+  - if:
+    - condition: template
+      value_template: '{{ to_normal | count > 0 }}'
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      data: '{{ normal }}'
+      target:
+        entity_id: '{{ to_normal }}'
+  variables:
+    area: dylan_s_bedroom
+    bulbs:
+    - light.dylan_light1
+    - light.dylan_light2
+    normal:
+      brightness_pct: 100
+      rgb_color:
+      - 255
+      - 255
+      - 255
+      transition: 1
+fx_pattern_rainbow:
+  alias: 'FX Pattern: Rainbow'
+  description: One cycle of red → green → blue, every owned light the same color and
+    fading together (soft fade for lights without native transitions). Run by the
+    room runners.
+  fields:
+    instance:
+      description: Runner script entity_id that owns the lights.
+      name: FX instance
+      required: true
+      selector:
+        entity:
+          domain: script
+  icon: mdi:looks
+  max: 10
+  mode: parallel
+  sequence:
+  - repeat:
+      for_each: '{{ colors }}'
+      sequence:
+      - variables:
+          owned: '{{ (state_attr(''scene.fx_reg_'' ~ instance[7:], ''entity_id'')
+            or []) | select(''match'', ''light\.'') | select(''has_value'') | list
+            }}'
+      - if:
+        - condition: template
+          value_template: '{{ owned | count > 0 }}'
+        then:
+        - action: script.fx_paint
+          data:
+            lights: '{{ owned }}'
+            rgb: '{{ repeat.item }}'
+            transition: '{{ transition }}'
+            instance: '{{ instance }}'
+      - delay:
+          seconds: '{{ hold }}'
+  variables:
+    colors:
+    - - 255
+      - 0
+      - 0
+    - - 0
+      - 255
+      - 0
+    - - 0
+      - 0
+      - 255
+    hold: 5
+    transition: 3
+fx_pattern_spooky:
+  alias: 'FX Pattern: Spooky'
+  description: One cycle of the Halloween glow (orange/purple). Each fixture (a light
+    group like Dylan's Lights, or a standalone light like the LED strip) gets one
+    color and fades as a unit. Occasional lightning flicker on the Christmas lights
+    if owned. Pauses during a Halloween Scare.
+  fields:
+    instance:
+      name: FX instance
+      required: true
+      selector:
+        entity:
+          domain: script
+  icon: mdi:halloween
+  max: 10
+  mode: parallel
+  sequence:
+  - variables:
+      reg: scene.fx_reg_{{ instance[7:] }}
+  - variables:
+      fixtures: '{% set owned = (state_attr(reg, ''entity_id'') or []) | select(''match'',
+        ''light\.'') | select(''has_value'') | list %}{% set groups = states.light
+        | selectattr(''attributes.entity_id'', ''defined'') | list %}{% set ns = namespace(f=[],
+        used=[]) %}{% for e in owned %}{% if e not in ns.used %}{% set g = namespace(best=[e],
+        n=999) %}{% for grp in groups %}{% if e in grp.attributes.entity_id and (grp.attributes.entity_id
+        | count) < g.n %}{% set g.best = grp.attributes.entity_id | select(''in'',
+        owned) | list %}{% set g.n = grp.attributes.entity_id | count %}{% endif %}{%
+        endfor %}{% set ns.f = ns.f + [g.best] %}{% set ns.used = ns.used + g.best
+        %}{% endif %}{% endfor %}{{ ns.f }}'
+  - alias: Keep the lightning string dark between flashes
+    if:
+    - condition: template
+      value_template: '{{ lightning_switch in (state_attr(reg, ''entity_id'') or [])
+        and is_state(lightning_switch, ''on'') and is_state(''input_boolean.halloween_scare_active'',
+        ''off'') }}'
+    then:
+    - action: switch.turn_off
+      continue_on_error: true
+      target:
+        entity_id: '{{ lightning_switch }}'
+  - repeat:
+      for_each: '{{ fixtures }}'
+      sequence:
+      - alias: Hold while a scare is running
+        wait_template: '{{ is_state(''input_boolean.halloween_scare_active'', ''off'')
+          }}'
+      - variables:
+          cur: '{{ repeat.item | select(''in'', state_attr(reg, ''entity_id'') or
+            []) | list }}'
+      - if:
+        - condition: template
+          value_template: '{{ cur | count > 0 }}'
+        then:
+        - action: script.fx_paint
+          data:
+            brightness_pct: '{{ range(35, 80) | random }}'
+            lights: '{{ cur }}'
+            rgb: '{{ palette | random }}'
+            transition: '{{ transition }}'
+            instance: '{{ instance }}'
+      - delay:
+          milliseconds: 500
+  - alias: Occasional lightning
+    if:
+    - condition: template
+      value_template: '{{ lightning_switch in (state_attr(reg, ''entity_id'') or [])
+        and is_state(''input_boolean.halloween_scare_active'', ''off'') and (range(100)
+        | random) < lightning_chance_pct }}'
+    then:
+    - repeat:
+        count: '{{ range(2, 6) | random }}'
+        sequence:
+        - action: switch.turn_on
+          continue_on_error: true
+          target:
+            entity_id: '{{ lightning_switch }}'
+        - delay:
+            milliseconds: '{{ range(150, 351) | random }}'
+        - action: switch.turn_off
+          continue_on_error: true
+          target:
+            entity_id: '{{ lightning_switch }}'
+        - delay:
+            milliseconds: '{{ range(100, 600) | random }}'
+  - delay:
+      seconds: '{{ hold }}'
+  variables:
+    hold: 6
+    lightning_chance_pct: 12
+    lightning_switch: switch.christmas_lights
+    palette:
+    - - 255
+      - 100
+      - 0
+    - - 255
+      - 50
+      - 0
+    - - 128
+      - 0
+      - 255
+    - - 80
+      - 0
+      - 150
+    - - 190
+      - 0
+      - 190
+    transition: 4
+fx_pattern_holiday:
+  alias: 'FX Pattern: Holiday'
+  description: One cycle of the Christmas glow (reds/greens/warm). Each fixture (a
+    light group like Dylan's Lights, or a standalone light like the LED strip) gets
+    one color and fades as a unit. Keeps owned Christmas strings on and occasionally
+    twinkles one. Pauses during a Christmas Jingle.
+  fields:
+    instance:
+      name: FX instance
+      required: true
+      selector:
+        entity:
+          domain: script
+  icon: mdi:pine-tree
+  max: 10
+  mode: parallel
+  sequence:
+  - variables:
+      reg: scene.fx_reg_{{ instance[7:] }}
+  - variables:
+      fixtures: '{% set owned = (state_attr(reg, ''entity_id'') or []) | select(''match'',
+        ''light\.'') | select(''has_value'') | list %}{% set groups = states.light
+        | selectattr(''attributes.entity_id'', ''defined'') | list %}{% set ns = namespace(f=[],
+        used=[]) %}{% for e in owned %}{% if e not in ns.used %}{% set g = namespace(best=[e],
+        n=999) %}{% for grp in groups %}{% if e in grp.attributes.entity_id and (grp.attributes.entity_id
+        | count) < g.n %}{% set g.best = grp.attributes.entity_id | select(''in'',
+        owned) | list %}{% set g.n = grp.attributes.entity_id | count %}{% endif %}{%
+        endfor %}{% set ns.f = ns.f + [g.best] %}{% set ns.used = ns.used + g.best
+        %}{% endif %}{% endfor %}{{ ns.f }}'
+  - variables:
+      strings: '{{ (state_attr(reg, ''entity_id'') or []) | select(''match'', ''switch\.'')
+        | select(''has_value'') | list }}'
+  - alias: Keep the Christmas strings on
+    if:
+    - condition: template
+      value_template: '{{ strings | select(''is_state'', ''off'') | list | count >
+        0 and is_state(''input_boolean.christmas_jingle_active'', ''off'') }}'
+    then:
+    - action: switch.turn_on
+      continue_on_error: true
+      target:
+        entity_id: '{{ strings | select(''is_state'', ''off'') | list }}'
+  - repeat:
+      for_each: '{{ fixtures }}'
+      sequence:
+      - alias: Hold while a jingle is running
+        wait_template: '{{ is_state(''input_boolean.christmas_jingle_active'', ''off'')
+          }}'
+      - variables:
+          cur: '{{ repeat.item | select(''in'', state_attr(reg, ''entity_id'') or
+            []) | list }}'
+      - if:
+        - condition: template
+          value_template: '{{ cur | count > 0 }}'
+        then:
+        - action: script.fx_paint
+          data:
+            brightness_pct: '{{ range(40, 85) | random }}'
+            lights: '{{ cur }}'
+            rgb: '{{ palette | random }}'
+            transition: '{{ transition }}'
+            instance: '{{ instance }}'
+      - delay:
+          milliseconds: 500
+  - alias: Occasional twinkle on one string
+    if:
+    - condition: template
+      value_template: '{{ strings | count > 0 and is_state(''input_boolean.christmas_jingle_active'',
+        ''off'') and (range(100) | random) < twinkle_chance_pct }}'
+    then:
+    - variables:
+        target_string: '{{ strings | random }}'
+    - repeat:
+        count: '{{ range(2, 5) | random }}'
+        sequence:
+        - action: switch.turn_off
+          continue_on_error: true
+          target:
+            entity_id: '{{ target_string }}'
+        - delay:
+            milliseconds: '{{ range(300, 700) | random }}'
+        - action: switch.turn_on
+          continue_on_error: true
+          target:
+            entity_id: '{{ target_string }}'
+        - delay:
+            milliseconds: '{{ range(400, 900) | random }}'
+  - delay:
+      seconds: '{{ hold }}'
+  variables:
+    hold: 6
+    palette:
+    - - 255
+      - 0
+      - 0
+    - - 200
+      - 0
+      - 20
+    - - 0
+      - 200
+      - 40
+    - - 0
+      - 140
+      - 30
+    - - 255
+      - 170
+      - 90
+    - - 255
+      - 140
+      - 0
+    transition: 4
+    twinkle_chance_pct: 15
+fx_room_living_room:
+  alias: 'FX Room: Living Room'
+  description: Runs the effect chosen in Living Room Effect on the living room lights.
+    Claims its lights from any other running effect (last claim wins) and restores
+    them when stopped. Started/stopped by the FX Selectors automation.
+  icon: mdi:sofa
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take these lights from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.living_room_lights
+    - light.living_room_led
+    select: input_select.living_room_effect
+    strings:
+    - switch.third_reality_inc_3rsp019bz
+fx_room_kitchen:
+  alias: 'FX Room: Kitchen'
+  description: Runs the effect chosen in Kitchen Effect on the kitchen lights. Claims
+    its lights from any other running effect (last claim wins) and restores them when
+    stopped. Started/stopped by the FX Selectors automation.
+  icon: mdi:countertop
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take these lights from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.kitchen_lights_2
+    select: input_select.kitchen_effect
+    strings:
+    - switch.christmas_lights
+fx_room_dylan_s_room:
+  alias: 'FX Room: Dylan''s Room'
+  description: Runs the effect chosen in Dylan's Room Effect on Dylan's lights + LED
+    strip. Claims its lights from any other running effect (last claim wins) and restores
+    them when stopped. Started/stopped by the FX Selectors automation.
+  icon: mdi:bed
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take these lights from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.dylan_s_lights_2
+    - light.dylan_s_led_strip
+    select: input_select.dylan_s_room_effect
+    strings: []
+fx_room_cole_s_room:
+  alias: 'FX Room: Cole''s Room'
+  description: Runs the effect chosen in Cole's Room Effect on Cole's ceiling, closet
+    and desk bulbs. Claims its lights from any other running effect (last claim wins)
+    and restores them when stopped. Started/stopped by the FX Selectors automation.
+  icon: mdi:bed-outline
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take these lights from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.cole_ceiling_lights
+    - light.smart_rgbtw_bulb
+    - light.smart_rgbtw_bulb_2
+    select: input_select.cole_s_room_effect
+    strings: []
+fx_room_apartment:
+  alias: 'FX Room: Apartment'
+  description: Runs the effect chosen in Apartment Effect across the living room,
+    kitchen, Dylan's room and Cole's room (plus the Christmas strings for Spooky/Holiday).
+    Any room effect started later takes its room back; this keeps running elsewhere.
+    Started/stopped by the FX Selectors automation.
+  icon: mdi:home-lightbulb
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take these lights from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.living_room_lights
+    - light.living_room_led
+    - light.kitchen_lights_2
+    - light.dylan_s_lights_2
+    - light.dylan_s_led_strip
+    - light.cole_ceiling_lights
+    - light.smart_rgbtw_bulb
+    - light.smart_rgbtw_bulb_2
+    select: input_select.apartment_effect
+    strings:
+    - switch.christmas_lights
+    - switch.third_reality_inc_3rsp019bz
+fx_kitchen_rainbow:
+  alias: Kitchen Rainbow
+  description: 'Alexa shortcut: sets Kitchen Effect to Rainbow and stays on while
+    it runs, so "turn off" stops it (via FX Shortcut Off).'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.kitchen_effect
+fx_kitchen_spooky:
+  alias: Kitchen Spooky
+  description: 'Alexa shortcut: sets Kitchen Effect to Spooky and stays on while it
+    runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.kitchen_effect
+fx_kitchen_holiday:
+  alias: Kitchen Holiday
+  description: 'Alexa shortcut: sets Kitchen Effect to Holiday and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.kitchen_effect
+fx_living_room_rainbow:
+  alias: Living Room Rainbow
+  description: 'Alexa shortcut: sets Living Room Effect to Rainbow and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.living_room_effect
+fx_living_room_spooky:
+  alias: Living Room Spooky
+  description: 'Alexa shortcut: sets Living Room Effect to Spooky and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.living_room_effect
+fx_living_room_holiday:
+  alias: Living Room Holiday
+  description: 'Alexa shortcut: sets Living Room Effect to Holiday and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.living_room_effect
+fx_dylans_room_rainbow:
+  alias: Dylan's Room Rainbow
+  description: 'Alexa shortcut: sets Dylan''s Room Effect to Rainbow and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.dylan_s_room_effect
+fx_dylans_room_spooky:
+  alias: Dylan's Room Spooky
+  description: 'Alexa shortcut: sets Dylan''s Room Effect to Spooky and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.dylan_s_room_effect
+fx_dylans_room_holiday:
+  alias: Dylan's Room Holiday
+  description: 'Alexa shortcut: sets Dylan''s Room Effect to Holiday and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.dylan_s_room_effect
+fx_coles_room_rainbow:
+  alias: Cole's Room Rainbow
+  description: 'Alexa shortcut: sets Cole''s Room Effect to Rainbow and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.cole_s_room_effect
+fx_coles_room_spooky:
+  alias: Cole's Room Spooky
+  description: 'Alexa shortcut: sets Cole''s Room Effect to Spooky and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.cole_s_room_effect
+fx_coles_room_holiday:
+  alias: Cole's Room Holiday
+  description: 'Alexa shortcut: sets Cole''s Room Effect to Holiday and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.cole_s_room_effect
+fx_apartment_rainbow:
+  alias: Rainbow Everywhere
+  description: 'Alexa shortcut: sets Apartment Effect to Rainbow and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.apartment_effect
+fx_apartment_spooky:
+  alias: Spooky Everywhere
+  description: 'Alexa shortcut: sets Apartment Effect to Spooky and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.apartment_effect
+fx_apartment_holiday:
+  alias: Holiday Everywhere
+  description: 'Alexa shortcut: sets Apartment Effect to Holiday and stays on while
+    it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.apartment_effect
+fx_paint:
+  alias: FX Paint
+  description: Sets a set of lights to one color together with a single light.turn_on
+    (lights without transition support just switch to the color).
+  fields:
+    brightness_pct:
+      name: Brightness %
+      required: false
+      selector:
+        number:
+          max: 100
+          min: 1
+    lights:
+      name: Lights
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    rgb:
+      name: RGB
+      required: true
+      selector:
+        object: {}
+    transition:
+      default: 3
+      name: Transition (s)
+      required: false
+      selector:
+        number:
+          max: 30
+          min: 0
+          step: 0.5
+  icon: mdi:format-paint
+  max: 30
+  mode: parallel
+  sequence:
+  - variables:
+      t: '{{ transition | default(3) }}'
+  - variables:
+      bri: '{{ brightness_pct if brightness_pct is defined else none }}'
+  - action: light.turn_on
+    continue_on_error: true
+    target:
+      entity_id: '{{ lights }}'
+    data: '{% set d = {''rgb_color'': rgb, ''transition'': t} %}{% if bri is not none
+      %}{% set d = dict(d, brightness_pct=bri) %}{% endif %}{{ d }}'
+fx_room_dylan_s_strip:
+  alias: 'FX Device: Dylan''s Strip'
+  description: Runs the effect chosen in Dylan's Strip Effect on just Dylan's LED
+    strip. Claims the strip from any other running effect (last claim wins) and restores
+    it when stopped. Started/stopped by the FX Selectors automation.
+  icon: mdi:led-strip-variant
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take this light from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.dylan_s_led_strip
+    select: input_select.dylan_s_strip_effect
+    strings: []
+fx_room_living_room_led:
+  alias: 'FX Device: Living Room LED'
+  description: Runs the effect chosen in Living Room LED Effect on just the Living
+    Room LED strip. Claims it from any other running effect (last claim wins) and
+    restores it when stopped. Started/stopped by the FX Selectors automation.
+  icon: mdi:led-strip
+  max_exceeded: silent
+  mode: restart
+  sequence:
+  - variables:
+      effect: '{{ states(select) }}'
+  - condition: template
+    value_template: '{{ effect in [''Rainbow'', ''Spooky'', ''Holiday''] }}'
+  - variables:
+      claim: '{{ lights + (strings if effect in [''Spooky'', ''Holiday''] else [])
+        }}'
+  - action: script.fx_begin
+    alias: Snapshot + register (releasable)
+    data:
+      effect: '{{ this.entity_id }}'
+      lights: '{{ claim }}'
+      releasable: true
+  - action: script.fx_reset
+    alias: Take this light from any other running effect
+    data:
+      entities: '{{ claim }}'
+      keep:
+      - '{{ this.entity_id }}'
+      restore: false
+  - repeat:
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Rainbow'' }}'
+          sequence:
+          - action: script.fx_pattern_rainbow
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Spooky'' }}'
+          sequence:
+          - action: script.fx_pattern_spooky
+            data:
+              instance: '{{ this.entity_id }}'
+        - conditions:
+          - condition: template
+            value_template: '{{ effect == ''Holiday'' }}'
+          sequence:
+          - action: script.fx_pattern_holiday
+            data:
+              instance: '{{ this.entity_id }}'
+      while:
+      - condition: template
+        value_template: '{{ is_state(select, effect) }}'
+  variables:
+    lights:
+    - light.living_room_led
+    select: input_select.living_room_led_effect
+    strings: []
+fx_dylans_strip_rainbow:
+  alias: Strip Rainbow
+  description: 'Alexa shortcut: sets Dylan''s Strip Effect to Rainbow and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.dylan_s_strip_effect
+fx_dylans_strip_spooky:
+  alias: Strip Spooky
+  description: 'Alexa shortcut: sets Dylan''s Strip Effect to Spooky and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.dylan_s_strip_effect
+fx_dylans_strip_holiday:
+  alias: Strip Holiday
+  description: 'Alexa shortcut: sets Dylan''s Strip Effect to Holiday and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.dylan_s_strip_effect
+fx_lr_led_rainbow:
+  alias: LED Rainbow
+  description: 'Alexa shortcut: sets Living Room LED Effect to Rainbow and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:looks
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Rainbow
+    sel: input_select.living_room_led_effect
+fx_lr_led_spooky:
+  alias: LED Spooky
+  description: 'Alexa shortcut: sets Living Room LED Effect to Spooky and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:halloween
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Spooky
+    sel: input_select.living_room_led_effect
+fx_lr_led_holiday:
+  alias: LED Holiday
+  description: 'Alexa shortcut: sets Living Room LED Effect to Holiday and stays on
+    while it runs, so "turn off" stops it.'
+  icon: mdi:pine-tree
+  mode: restart
+  sequence:
+  - action: input_select.select_option
+    data:
+      option: '{{ eff }}'
+    target:
+      entity_id: '{{ sel }}'
+  - wait_template: '{{ not is_state(sel, eff) }}'
+  variables:
+    eff: Holiday
+    sel: input_select.living_room_led_effect
+reset_dylans_strip:
+  alias: Reset Strip
+  description: Takes Dylan's LED strip back from any running effect (room or strip)
+    and restores it; other lights keep their effects.
+  icon: mdi:led-strip-variant-off
+  mode: single
+  sequence:
+  - action: script.fx_reset
+    data:
+      entities:
+      - light.dylan_s_led_strip
+reset_lr_led:
+  alias: Reset LED
+  description: Takes the Living Room LED back from any running effect (room, apartment
+    or LED) and restores it; other lights keep their effects.
+  icon: mdi:led-strip-variant-off
+  mode: single
+  sequence:
+  - action: script.fx_reset
+    data:
+      entities:
+      - light.living_room_led
+fx_flag_normal:
+  alias: FX Flag Normal
+  description: Marks lights that are currently under an effect so that the next time
+    they turn on (after being turned off) they come up white 100% instead of the last
+    effect color. Used by FX Lights Off/On, Lights Out and FX Shortcut Off.
+  fields:
+    entities:
+      name: Lights
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+  icon: mdi:flag-outline
+  max: 30
+  mode: parallel
+  sequence:
+  - variables:
+      owned_all: '{% set ns = namespace(o=[]) %}{% for s in states.scene if s.entity_id.startswith(''scene.fx_reg_'')
+        %}{% set ns.o = ns.o + (s.attributes.entity_id or []) %}{% endfor %}{{ ns.o
+        }}'
+  - variables:
+      to_flag: '{{ expand(entities) | map(attribute=''entity_id'') | select(''match'',
+        ''light\.'') | select(''in'', owned_all) | unique | list }}'
+  - repeat:
+      for_each: '{{ to_flag }}'
+      sequence:
+      - action: scene.create
+        continue_on_error: true
+        data:
+          scene_id: fx_norm_{{ repeat.item | replace('.', '_') }}
+          snapshot_entities: '{{ [repeat.item] }}'
+tv_game_box:
+  alias: Game Box
+  description: 'Alexa: ''turn on Game Box''. Wakes the living room Roku TV and switches
+    it to HDMI 1 (OptiPlex couch gaming box). This TV rejects the InputHDMI1 ECP key,
+    so HDMI 1 is launched as the app ''tvinput.hdmi1''.'
+  icon: mdi:gamepad-variant
+  mode: single
+  sequence:
+  - if:
+    - condition: state
+      entity_id: media_player.living_room_tv
+      state: 'off'
+    then:
+    - action: media_player.turn_on
+      target:
+        entity_id: media_player.living_room_tv
+    - note: Condition may already hold, so wait_template rather than wait_for_trigger.
+      timeout:
+        seconds: 15
+      wait_template: '{{ not is_state(''media_player.living_room_tv'', ''off'') }}'
+    - delay:
+        seconds: 2
+      note: Roku API errors if sent while the TV is still booting.
+  - note: Retry up to 5 times (~4 s apart) in case the TV is still waking up.
+    repeat:
+      sequence:
+      - action: media_player.play_media
+        continue_on_error: true
+        data:
+          media_content_id: tvinput.hdmi1
+          media_content_type: app
+        target:
+          entity_id: media_player.living_room_tv
+      - timeout:
+          seconds: 4
+        wait_for_trigger:
+        - attribute: app_id
+          entity_id: media_player.living_room_tv
+          to: tvinput.hdmi1
+          trigger: state
+      until:
+      - or:
+        - attribute: app_id
+          condition: state
+          entity_id: media_player.living_room_tv
+          state: tvinput.hdmi1
+        - '{{ repeat.index >= 5 }}'

@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "dylan_s_classes",
+      "name": "Dylan's Classes",
+      "icon": "mdi:book-variant",
+      "thursday": [
+        {
+          "from": "09:00:00",
+          "to": "09:50:00",
+          "data": {
+            "name": 2039
+          }
+        },
+        {
+          "from": "11:00:00",
+          "to": "12:50:00",
+          "data": {
+            "name": "OS"
+          }
+        },
+        {
+          "from": "15:00:00",
+          "to": "16:50:00",
+          "data": {
+            "name": "Bioethics"
+          }
+        }
+      ],
+      "friday": [
+        {
+          "from": "09:00:00",
+          "to": "09:50:00",
+          "data": {
+            "name": 2039
+          }
+        }
+      ],
+      "wednesday": [
+        {
+          "from": "10:00:00",
+          "to": "11:50:00",
+          "data": {
+            "name": "2039 Lab"
+          }
+        }
+      ],
+      "tuesday": [
+        {
+          "from": "09:00:00",
+          "to": "09:50:00",
+          "data": {
+            "2039{'name'": "2039}"
+          }
+        }
+      ],
+      "monday": [
+        {
+          "from": "09:00:00",
+          "to": "09:50:00",
+          "data": {
+            "name": 2039
+          }
+        },
+        {
+          "from": "11:00:00",
+          "to": "12:50:00",
+          "data": {
+            "name": "OS"
+          }
+        },
+        {
+          "from": "15:00:00",
+          "to": "16:50:00",
+          "data": {
+            "name": "Bioethics"
+          }
+        }
+      ],
+      "saturday": [],
+      "sunday": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "cole_dashboard_ceiling_lights",
+      "name": "Cole Dashboard Ceiling Lights",
+      "mode": "text",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "bathroom_state",
+      "name": "Bathroom State",
+      "icon": "mdi:toilet",
+      "min": 0,
+      "max": 100,
+      "mode": "text"
+    },
+    {
+      "id": "living_room_state",
+      "name": "Living Room State",
+      "icon": "phu:rooms-living",
+      "min": 0,
+      "max": 100,
+      "mode": "text"
+    },
+    {
+      "id": "dylan_s_room_state",
+      "name": "Dylan's Room State",
+      "icon": "mdi:crown",
+      "min": 0,
+      "max": 100,
+      "mode": "text"
+    },
+    {
+      "id": "cole_dashboard_humidifier",
+      "name": "Cole Dashboard Humidifier",
+      "icon": "mdi:air-humidifier",
+      "max": 100,
+      "mode": "text",
+      "min": 0
+    }
+  ]
+}

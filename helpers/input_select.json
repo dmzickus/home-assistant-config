@@ -1,0 +1,92 @@
+{
+  "items": [
+    {
+      "id": "led_strip_tab",
+      "name": "LED Strip Tab",
+      "icon": "mdi:remote",
+      "options": [
+        "Brightness",
+        "Color",
+        "Scenes",
+        "Hues"
+      ]
+    },
+    {
+      "id": "living_room_effect",
+      "name": "Living Room Effect",
+      "icon": "mdi:sofa",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    },
+    {
+      "id": "kitchen_effect",
+      "name": "Kitchen Effect",
+      "icon": "mdi:countertop",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    },
+    {
+      "id": "dylan_s_room_effect",
+      "name": "Dylan's Room Effect",
+      "icon": "mdi:bed",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    },
+    {
+      "id": "cole_s_room_effect",
+      "name": "Cole's Room Effect",
+      "icon": "mdi:bed-outline",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    },
+    {
+      "id": "apartment_effect",
+      "name": "Apartment Effect",
+      "icon": "mdi:home-lightbulb",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    },
+    {
+      "id": "dylan_s_strip_effect",
+      "name": "Dylan's Strip Effect",
+      "icon": "mdi:led-strip-variant",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    },
+    {
+      "id": "living_room_led_effect",
+      "name": "Living Room LED Effect",
+      "icon": "mdi:led-strip",
+      "options": [
+        "Off",
+        "Rainbow",
+        "Spooky",
+        "Holiday"
+      ]
+    }
+  ]
+}

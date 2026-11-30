@@ -1,0 +1,85 @@
+{
+  "items": [
+    {
+      "id": "map",
+      "icon": "mdi:map",
+      "title": "Map",
+      "url_path": "map",
+      "require_admin": false,
+      "show_in_sidebar": true,
+      "mode": "storage"
+    },
+    {
+      "id": "cole_s_room",
+      "show_in_sidebar": true,
+      "icon": "mdi:google-downasaur",
+      "title": "Cole's Overview",
+      "require_admin": false,
+      "mode": "storage",
+      "url_path": "cole-s-room"
+    },
+    {
+      "id": "dylan_s_overview",
+      "show_in_sidebar": true,
+      "icon": "mdi:shield-crown",
+      "title": "Dylan's Overview",
+      "require_admin": false,
+      "mode": "storage",
+      "url_path": "dylan-s-overview"
+    },
+    {
+      "id": "gabe_s_room",
+      "show_in_sidebar": true,
+      "icon": "mdi:home-floor-g",
+      "title": "Gabe's Epic Room",
+      "require_admin": false,
+      "mode": "storage",
+      "url_path": "gabe-s-room"
+    },
+    {
+      "id": "dashboard_chess",
+      "show_in_sidebar": false,
+      "icon": "mdi:chess-king",
+      "title": "Chess",
+      "require_admin": false,
+      "mode": "storage",
+      "url_path": "dashboard-chess"
+    },
+    {
+      "id": "lovelace",
+      "icon": "mdi:view-dashboard",
+      "title": "Overview",
+      "url_path": "lovelace",
+      "show_in_sidebar": false,
+      "mode": "storage",
+      "require_admin": false
+    },
+    {
+      "id": "dashboard_website",
+      "show_in_sidebar": false,
+      "icon": "mdi:minecraft",
+      "title": "Website",
+      "require_admin": false,
+      "mode": "storage",
+      "url_path": "dashboard-website"
+    },
+    {
+      "id": "apartment_hub",
+      "url_path": "apartment-hub",
+      "title": "Apartment",
+      "icon": "mdi:home-group",
+      "require_admin": false,
+      "show_in_sidebar": true,
+      "mode": "storage"
+    },
+    {
+      "id": "music_dash",
+      "url_path": "music-dash",
+      "title": "Music",
+      "icon": "mdi:music",
+      "show_in_sidebar": true,
+      "require_admin": false,
+      "mode": "storage"
+    }
+  ]
+}

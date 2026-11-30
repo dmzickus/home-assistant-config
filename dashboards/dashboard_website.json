@@ -1,0 +1,29 @@
+{
+  "views": [
+    {
+      "type": "sections",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "New section"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "path": "",
+      "cards": [
+        {
+          "type": "iframe",
+          "url": "http://192.168.1.220:8080",
+          "aspect_ratio": "50%"
+        }
+      ]
+    }
+  ]
+}

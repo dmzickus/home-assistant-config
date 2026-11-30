@@ -1,0 +1,22 @@
+- id: '1762135328811'
+  name: Christmas Lights
+  entities:
+    switch.christmas_lights:
+      icon: mdi:string-lights
+      friendly_name: Christmas Lights
+      state: 'on'
+    switch.third_reality_inc_3rsp019bz:
+      state: 'on'
+  icon: mdi:string-lights
+  metadata: {}
+- id: '1762135426407'
+  name: Christmas Off
+  entities:
+    switch.christmas_lights:
+      icon: mdi:string-lights
+      friendly_name: Christmas Lights
+      state: 'off'
+    switch.third_reality_inc_3rsp019bz:
+      state: 'off'
+  icon: mdi:string-lights-off
+  metadata: {}

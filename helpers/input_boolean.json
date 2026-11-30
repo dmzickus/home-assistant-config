@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "intruder_alarm",
+      "name": "Intruder Alarm",
+      "icon": "mdi:alarm-light"
+    },
+    {
+      "id": "christmas_lights",
+      "name": "Christmas Lights",
+      "icon": "mdi:string-lights"
+    },
+    {
+      "id": "led_effects",
+      "name": "LED Effects",
+      "icon": "mdi:palette"
+    },
+    {
+      "id": "dylan_intruder_lights",
+      "name": "Dylan Intruder Lights",
+      "icon": "mdi:alarm-light"
+    },
+    {
+      "id": "goodnight",
+      "name": "Goodnight",
+      "icon": "mdi:weather-night"
+    },
+    {
+      "id": "halloween_scare_active",
+      "name": "Halloween Scare Active",
+      "icon": "mdi:ghost"
+    },
+    {
+      "id": "christmas_jingle_active",
+      "name": "Christmas Jingle Active",
+      "icon": "mdi:bell-ring"
+    },
+    {
+      "id": "lr_motion_lights_active",
+      "name": "LR Motion Lights Active",
+      "icon": "mdi:motion-sensor"
+    }
+  ]
+}

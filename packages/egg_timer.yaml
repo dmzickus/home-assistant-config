@@ -1,0 +1,114 @@
+# MQTT Sensors
+mqtt:
+  sensor:
+    # Time remaining sensor (receives seconds from ESP32)
+    - name: "Egg Timer Remaining"
+      state_topic: "egg_timer/remaining"
+      value_template: "{{ value }}"
+      unit_of_measurement: "s"
+      icon: mdi:timer-sand
+      
+    # Timer state sensor
+    - name: "Egg Timer State"
+      state_topic: "egg_timer/state"
+      value_template: "{{ value }}"
+      icon: mdi:timer
+
+  # MQTT Buttons for control
+  button:
+    - name: "Egg Timer Start"
+      command_topic: "egg_timer/command"
+      payload_press: "START"
+      icon: mdi:play
+      
+    - name: "Egg Timer Stop"
+      command_topic: "egg_timer/command"
+      payload_press: "STOP"
+      icon: mdi:pause
+      
+    - name: "Egg Timer Reset"
+      command_topic: "egg_timer/command"
+      payload_press: "RESET"
+      icon: mdi:restart
+      
+    - name: "Egg Timer Add 30s"
+      command_topic: "egg_timer/command"
+      payload_press: "ADD30"
+      icon: mdi:plus-circle
+      
+    - name: "Egg Timer Sub 30s"
+      command_topic: "egg_timer/command"
+      payload_press: "SUB30"
+      icon: mdi:minus-circle
+
+# Template sensors for formatted time display
+template:
+  - sensor:
+      # Formatted time display (HH:MM:SS or MM:SS)
+      - name: "Egg Timer Display"
+        state: >
+          {% set seconds = states('sensor.egg_timer_remaining') | int(0) %}
+          {% set hours = (seconds // 3600) %}
+          {% set minutes = ((seconds % 3600) // 60) %}
+          {% set secs = (seconds % 60) %}
+          {% if hours > 0 %}
+            {{ '%d:%02d:%02d' | format(hours, minutes, secs) }}
+          {% else %}
+            {{ '%02d:%02d' | format(minutes, secs) }}
+          {% endif %}
+        icon: mdi:timer-outline
+        
+      # Progress percentage (assumes max of 1 hour, adjust if needed)
+      - name: "Egg Timer Progress"
+        state: >
+          {% set remaining = states('sensor.egg_timer_remaining') | int(0) %}
+          {% set total = states('input_number.egg_timer_total') | int(3600) %}
+          {% if total > 0 %}
+            {{ ((total - remaining) / total * 100) | round(1) }}
+          {% else %}
+            0
+          {% endif %}
+        unit_of_measurement: "%"
+        icon: mdi:percent
+
+# Input number to track total time (for progress calculation)
+input_number:
+  egg_timer_total:
+    name: Egg Timer Total Duration
+    min: 0
+    max: 7200
+    step: 1
+    unit_of_measurement: "s"
+    icon: mdi:timer-cog
+
+# Automation to capture total time when timer starts
+automation:
+  - id: egg_timer_capture_total
+    alias: "Egg Timer - Capture Total Time"
+    trigger:
+      - platform: state
+        entity_id: sensor.egg_timer_state
+        to: "RUNNING"
+    action:
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.egg_timer_total
+        data:
+          value: "{{ states('sensor.egg_timer_remaining') | int(0) }}"
+
+  # Optional: Notification when timer completes
+  - id: egg_timer_complete_notification
+    alias: "Egg Timer - Complete Notification"
+    trigger:
+      - platform: state
+        entity_id: sensor.egg_timer_remaining
+        to: "0"
+    condition:
+      - condition: state
+        entity_id: sensor.egg_timer_state
+        state: "RUNNING"
+    action:
+      - service: notify.notify
+        data:
+          title: "Egg Timer Complete!"
+          message: "Your timer has finished."
