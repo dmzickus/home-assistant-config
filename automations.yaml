@@ -1696,3 +1696,161 @@
   actions:
   - action: shell_command.github_export
   mode: single
+- id: '1796516756772'
+  alias: Living Room Echo Spotify to Speakers
+  description: When the Living Room Echo starts playing Spotify, move it to Living
+    Room Speakers (receiver). Uses a Spotify Connect transfer when Spotify lists the
+    MA Connect device; otherwise pauses the Echo and plays the same track via Music
+    Assistant with radio mode.
+  triggers:
+  - entity_id: media_player.dylan_s_2nd_echo_dot
+    note: Alexa Media Player entity for the living room Echo; it reports playback.
+    to: playing
+    trigger: state
+  actions:
+  - note: Spotify's API can lag 5+ s behind the Echo, so refresh until it shows the
+      Echo as the active device (max ~15 s).
+    repeat:
+      sequence:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: media_player.spotify_dylan
+      - delay:
+          seconds: 1
+      until:
+      - condition: or
+        conditions:
+        - attribute: source
+          condition: state
+          entity_id: media_player.spotify_dylan
+          state: Living Room Echo
+        - '{{ repeat.index >= 15 }}'
+  - attribute: source
+    condition: state
+    entity_id: media_player.spotify_dylan
+    note: Only Spotify on the Echo is handed off; Amazon Music, radio etc. stay on
+      the Echo.
+    state: Living Room Echo
+  - variables:
+      connect_device: Living Room Speakers | Music Assistant
+      track: '{{ state_attr(''media_player.spotify_dylan'', ''media_content_id'')
+        }}'
+  - else:
+    - action: media_player.media_pause
+      target:
+        entity_id: media_player.dylan_s_2nd_echo_dot
+    - action: music_assistant.play_media
+      data:
+        enqueue: replace
+        media_id: '{{ track }}'
+        media_type: track
+        radio_mode: true
+      target:
+        entity_id: media_player.50in_tcl_roku_tv
+    if:
+    - '{{ connect_device in (state_attr(''media_player.spotify_dylan'', ''source_list'')
+      or []) }}'
+    note: Spotify only lists the MA Connect device sometimes; the fallback keeps the
+      song but not the playlist order.
+    then:
+    - action: media_player.media_stop
+      target:
+        entity_id: media_player.50in_tcl_roku_tv
+      continue_on_error: true
+      note: Flush the old AirPlay buffer so the previous song does not leak in after
+        the transfer.
+    - action: media_player.select_source
+      data:
+        source: '{{ connect_device }}'
+      target:
+        entity_id: media_player.spotify_dylan
+  max_exceeded: silent
+  mode: single
+- id: '1796516757202'
+  alias: Living Room Receiver idle off
+  description: Puts the receiver in standby after 15 min with Living Room Speakers
+    not playing, the TV off and the receiver on the TV input (so TV watching and Bluetooth
+    on the CD input are never cut).
+  triggers:
+  - for:
+      minutes: 15
+    note: Cross-entity condition, so a template trigger; stays true across idle/paused/off
+      flips of the player.
+    trigger: template
+    value_template: '{{ is_state(''switch.living_room_living_room_receiver_esp_power'',
+      ''on'') and not is_state(''media_player.50in_tcl_roku_tv'', ''playing'') and
+      is_state(''media_player.living_room_tv'', ''off'') and is_state(''select.living_room_living_room_receiver_esp_source'',
+      ''TV'') }}'
+  actions:
+  - action: media_player.turn_off
+    note: Turning the MA player off also turns the receiver off via its power control.
+    target:
+      entity_id: media_player.50in_tcl_roku_tv
+  - delay:
+      seconds: 5
+  - if:
+    - condition: state
+      entity_id: switch.living_room_living_room_receiver_esp_power
+      state: 'on'
+    note: If MA was already off it won't touch the receiver, so switch it off directly.
+    then:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.living_room_living_room_receiver_esp_power
+  mode: single
+- id: '1796525870706'
+  alias: Living Room Speakers mute pauses music
+  description: 'Music Assistant''s fake mute drops the receiver to 0, which is right
+    for TV/movies. For music, mute should pause instead: when a mute call (Alexa,
+    dashboard) hits Living Room Speakers while music is playing, pause and undo the
+    volume-0 mute; an unmute while paused resumes. Calls made by this automation are
+    ignored (parent_id set).'
+  triggers:
+  - event_data:
+      domain: media_player
+      service: volume_mute
+    event_type: call_service
+    trigger: event
+  conditions:
+  - '{{ ''media_player.50in_tcl_roku_tv'' in ((trigger.event.data.service_data.entity_id
+    if trigger.event.data.service_data.entity_id is not string else [trigger.event.data.service_data.entity_id])
+    | default([], true)) }}'
+  - '{{ trigger.event.context.parent_id is none }}'
+  actions:
+  - variables:
+      want_mute: '{{ trigger.event.data.service_data.is_volume_muted | bool(false)
+        }}'
+  - choose:
+    - alias: 'Mute while music plays: pause instead'
+      conditions:
+      - '{{ want_mute }}'
+      - condition: state
+        entity_id: media_player.50in_tcl_roku_tv
+        state: playing
+      - attribute: media_content_type
+        condition: state
+        entity_id: media_player.50in_tcl_roku_tv
+        state: music
+      sequence:
+      - action: media_player.media_pause
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+      - delay:
+          seconds: 1
+      - action: media_player.volume_mute
+        data:
+          is_volume_muted: false
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+    - alias: 'Unmute while paused: resume'
+      conditions:
+      - '{{ not want_mute }}'
+      - condition: state
+        entity_id: media_player.50in_tcl_roku_tv
+        state: paused
+      sequence:
+      - action: media_player.media_play
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+  max: 5
+  mode: queued
