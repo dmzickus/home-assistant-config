@@ -265,6 +265,123 @@
           "type": "grid"
         },
         {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Receiver",
+              "icon": "mdi:speaker",
+              "badges": [
+                {
+                  "type": "entity",
+                  "entity": "sensor.living_room_living_room_receiver_esp_ir_line_voltage",
+                  "show_state": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "switch.living_room_living_room_receiver_esp_power",
+              "name": "Power",
+              "icon": "mdi:power",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "switch.living_room_living_room_receiver_esp_muted",
+              "name": "Mute",
+              "icon": "mdi:volume-mute",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "number.living_room_living_room_receiver_esp_volume_percent",
+              "name": "Volume",
+              "icon": "mdi:volume-high",
+              "features": [
+                {
+                  "type": "numeric-input",
+                  "style": "slider"
+                }
+              ],
+              "features_position": "bottom",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "entity": "switch.living_room_living_room_receiver_esp_override_volume_limit",
+              "grid_options": {
+                "columns": 12
+              },
+              "icon": "mdi:shield-off-outline",
+              "name": "Override Volume Limit",
+              "tap_action": {
+                "action": "toggle",
+                "confirmation": {
+                  "text": "Allow volume above the 35 safety cap? The receiver can trip its protection above ~40. Turns itself off when the receiver goes to standby."
+                }
+              },
+              "type": "tile"
+            },
+            {
+              "card": {
+                "entity": "number.living_room_living_room_receiver_esp_volume",
+                "features": [
+                  {
+                    "style": "slider",
+                    "type": "numeric-input"
+                  }
+                ],
+                "features_position": "bottom",
+                "icon": "mdi:volume-vibrate",
+                "name": "Volume (0–50, override)",
+                "type": "tile"
+              },
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "switch.living_room_living_room_receiver_esp_override_volume_limit",
+                  "state": "on"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              },
+              "type": "conditional"
+            },
+            {
+              "type": "tile",
+              "entity": "select.living_room_living_room_receiver_esp_source",
+              "name": "Source",
+              "icon": "mdi:import",
+              "features": [
+                {
+                  "type": "select-options"
+                }
+              ],
+              "features_position": "inline",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
           "cards": [
             {
               "heading": "Lights",

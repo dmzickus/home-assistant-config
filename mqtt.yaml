@@ -12,33 +12,7 @@ sensor:
       model: "DHT11 Sensor"
       manufacturer: "ESP32 Custom"
 
-  - name: "Humidity Sensor Bathroom"
-    unique_id: esp32_humidity_bathroom
-    state_topic: "home/sensors/bathroom/humidity/state"
-    device_class: "humidity"
-    unit_of_measurement: "%"
-    value_template: "{{ value | float(0) }}"
-    device:
-      identifiers:
-        - "bathroom_sensor"
-      name: "Bathroom ESP Thermo"
-      model: "DHT11 Sensor"
-      manufacturer: "ESP32 Custom"
-      
-  - name: "Temperature Sensor Bathroom"
-    unique_id: esp32_temp_bathroom
-    state_topic: "home/sensors/bathroom/temp/state"
-    device_class: "temperature"
-    unit_of_measurement: "°F"
-    value_template: "{{ value | float(0) }}"
-    device:
-      identifiers:
-        - "bathroom_sensor"
-      name: "Bathroom ESP Thermo"
-      model: "DHT11 Sensor"
-      manufacturer: "ESP32 Custom"
-      
-  - name: "Humidity Sensor Bathroom"
+  - name: "Humidity Sensor Dylan"
     unique_id: esp32_humidity_dylan
     state_topic: "home/sensors/esp32/dylan/humidity"
     device_class: "humidity"
@@ -51,78 +25,123 @@ sensor:
       model: "DHT11 Sensor"
       manufacturer: "ESP32 Custom"
 
-  - name: "Temp Sensor Cole Light"
-    unique_id: esp32_temperature_01
-    state_topic: "home/esp32_sensor_suite/temperature/state"
+  - name: "Temperature Sensor Bathroom"
+    unique_id: esp32_temp_bathroom
+    state_topic: "home/sensors/bathroom/temp/state"
     device_class: "temperature"
     unit_of_measurement: "°F"
     value_template: "{{ value | float(0) }}"
     device:
       identifiers:
-        - "esp32_dht_sensor_01"
-      name: "ESP32 Climate Sensor"
+        - "bathroom_sensor"
+      name: "Bathroom ESP Thermo"
       model: "DHT11 Sensor"
       manufacturer: "ESP32 Custom"
 
-  - name: "Humidity Sensor Cole Light"
-    unique_id: esp32_humidity_01
-    state_topic: "home/esp32_sensor_suite/humidity/state"
+  - name: "Humidity Sensor Bathroom"
+    unique_id: esp32_humidity_bathroom
+    state_topic: "home/sensors/bathroom/humidity/state"
     device_class: "humidity"
     unit_of_measurement: "%"
     value_template: "{{ value | float(0) }}"
     device:
       identifiers:
-        - "esp32_dht_sensor_01"
-      name: "ESP32 Climate Sensor"
+        - "bathroom_sensor"
+      name: "Bathroom ESP Thermo"
       model: "DHT11 Sensor"
       manufacturer: "ESP32 Custom"
 
-  - name: "Encoder Switch Cole Light"
+  # Cole V
+  - name: "ESP32 Temperature"
+    unique_id: esp32_temperature_01
+    state_topic: "home/apartment/climate"
+    device_class: "temperature"
+    unit_of_measurement: "°F"
+    value_template: >
+      {% if value_json.temp is defined %}
+        {{ value_json.temp | float }}
+      {% else %}
+        {{ this.state }}
+      {% endif %}
+    device:
+      identifiers:
+        - "esp32_dht_sensor_01"
+      name: "ESP32 Climate Sensor"
+      model: "DHT11 ESP-NOW Node"
+      manufacturer: "ESP32 Custom"
+
+  # Cole V
+  - name: "ESP32 Humidity"
+    unique_id: esp32_humidity_01
+    state_topic: "home/apartment/climate"
+    device_class: "humidity"
+    unit_of_measurement: "%"
+    value_template: >
+      {% if value_json.humidity is defined %}
+        {{ value_json.humidity | float }}
+      {% else %}
+        {{ this.state }}
+      {% endif %}
+    device:
+      identifiers:
+        - "esp32_dht_sensor_01"
+      name: "ESP32 Climate Sensor"
+      model: "DHT11 ESP-NOW Node"
+      manufacturer: "ESP32 Custom"
+
+  # Cole V
+  - name: "ESP32 Encoder Press"
     unique_id: esp32_encoder_press_01
-    state_topic: "home/esp32_sensor_suite/encoder/press"
+    state_topic: "home/apartment/switch01"
     icon: "mdi:gesture-tap-button"
+    value_template: >
+      {% set evt = value_json.event | default('') %}
+      {% if evt == 'enc_click' %}Single
+      {% elif evt == 'enc_double' %}Double
+      {% elif evt == 'enc_triple' %}Triple
+      {% elif evt == 'enc_hold' %}Hold
+      {% else %}{{ this.state if this.state not in ['unknown', 'unavailable'] else 'No Press' }}
+      {% endif %}
     device:
       identifiers:
         - "esp32_encoder_01"
-      name: "ESP32 Encoder Control"
-      model: "Rotary Encoder"
+      name: "ESP32 Encoder & Switch"
+      model: "Rotary Encoder + Aux Switch"
       manufacturer: "ESP32 Custom"
-      
-  - name: "Encoder Cole Light Direction"
+
+  # Cole V
+  - name: "ESP32 Encoder Direction"
     unique_id: esp32_encoder_direction_01
-    state_topic: "home/esp32_sensor_suite/encoder/direction"
+    state_topic: "home/apartment/switch01"
     icon: "mdi:rotate-orbit"
     expire_after: 2
+    value_template: >
+      {% if value_json.event | default('') == 'rotate' %}
+        {{ 'CW' if (value_json.delta | int(0)) > 0 else 'CCW' }}
+      {% else %}
+        {{ this.state }}
+      {% endif %}
     device:
       identifiers:
         - "esp32_encoder_01"
-      name: "ESP32 Encoder Control"
-      model: "Rotary Encoder"
+      name: "ESP32 Encoder & Switch"
+      model: "Rotary Encoder + Aux Switch"
       manufacturer: "ESP32 Custom"
-  - name: "Bamboo Water Level"
-    unique_id: "esp32_bamboo_water_level"
-    state_topic: "home/bamboo/water_level"
-    unit_of_measurement: "%"
-    icon: "mdi:flower-pollen"
-    device:
-      identifiers:
-        - "esp32_bamboo_sensor_01"
-      name: "Bamboo Monitor"
-      manufacturer: "ESP32 Custom"
-      model: "Ultrasonic Water Level"
-      
+
 number:
+  # Cole V
   - name: "Encoder Cole Light"
     unique_id: esp32_encoder_value_01
     state_topic: "home/esp32_sensor_suite/encoder/state"
     command_topic: "home/esp32_sensor_suite/encoder/set"
     min: 1
     max: 100
+    step: 1
     device:
       identifiers:
         - "esp32_encoder_01"
-      name: "ESP32 Encoder Control"
-      model: "Rotary Encoder"
+      name: "ESP32 Encoder & Switch"
+      model: "Rotary Encoder + Aux Switch"
       manufacturer: "ESP32 Custom"
 
 binary_sensor:
@@ -137,47 +156,46 @@ binary_sensor:
         - "bathroom_sensor"
       name: "Bathroom ESP Thermo"
 
-  - name: "Switch Cole"
+  # Cole V
+  - name: "ESP32 Digital Switch"
     unique_id: esp32_digital_switch_01
-    state_topic: "home/esp32_sensor_suite/digital_switch/state"
+    state_topic: "home/apartment/switch01"
+    device_class: "power"
+    value_template: >
+      {% if value_json.event | default('') == 'aux_switch' %}
+        {{ value_json.state }}
+      {% else %}
+        {{ this.state }}
+      {% endif %}
     payload_on: "ON"
     payload_off: "OFF"
-    device_class: "power"
     device:
       identifiers:
-        - "esp32_switch_01"
-      name: "ESP32 Digital Switch"
-      model: "Digital Input"
+        - "esp32_encoder_01"
+      name: "ESP32 Encoder & Switch"
+      model: "Rotary Encoder + Aux Switch"
       manufacturer: "ESP32 Custom"
-      
-  - name: "Cole Motion Sensor"
-    unique_id: esp32_pir_motion_sensor_01
-    state_topic: "home/esp32_motion_sensor/state"
-    payload_on: "1"
-    payload_off: "0"
+
+  # Cole V
+  - name: "Cole Closet Motion"
+    unique_id: esp32_pir_motion_01
+    state_topic: "home/apartment/motion"
     device_class: "motion"
+    value_template: >
+      {% if value_json.motion is defined %}
+        {{ value_json.motion | int }}
+      {% else %}
+        {{ 1 if this.state == 'on' else 0 }}
+      {% endif %}
+    payload_on: 1
+    payload_off: 0
     device:
       identifiers:
-        - "cole_motion_sensor_01"
-      name: "Cole Motion Sensor"
-      model: "PIR Motion Sensor"
+        - "esp32_pir_sensor_01"
+      name: "Cole Closet Motion Sensor"
+      model: "PIR ESP-NOW Node"
       manufacturer: "ESP32 Custom"
-      
-  - name: "Cole Door Sensor"
-    unique_id: cole_door_sensor_01
-    state_topic: "home/esp32_door_sensor/state"
-    # The sensor is "on" (open) when the payload is "0"
-    payload_on: "0"
-    # The sensor is "off" (closed) when the payload is "1"
-    payload_off: "1"
-    # This gives you the correct "open/closed" icon
-    device_class: "door"
-    device:
-      identifiers:
-        - "cole_door_sensor_01"
-      name: "Cole Door Sensor"
-      model: "Reed Switch"
-      manufacturer: "ESP32 Custom"
+
 light:
   - name: "Living Room LED"
     unique_id: living_room_led_strip

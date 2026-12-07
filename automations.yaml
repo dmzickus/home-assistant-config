@@ -186,27 +186,26 @@
   alias: Cole Light Brightness
   description: Sets the brightness of the ceiling lights to match the encoder's value
   triggers:
-  - entity_id:
+  - trigger: state
+    entity_id:
     - number.esp32_encoder_control_encoder_cole_light
-    trigger: state
   conditions:
   - condition: state
     entity_id: light.cole_ceiling_lights
     state: 'on'
-    enabled: true
-  - condition: not
-    conditions:
-    - condition: state
-      entity_id: sensor.esp32_encoder_control_esp32_encoder_direction
-      state: Manual
-    enabled: true
+  - condition: template
+    value_template: '{% set light_pct = ((state_attr(''light.cole_ceiling_lights'',
+      ''brightness'') | float(0) / 2.55) | round(0)) | int %} {% set enc_val = trigger.to_state.state
+      | int(0) %} {{ (light_pct - enc_val) | abs > 2 }}
+
+      '
   actions:
-  - target:
+  - action: light.turn_on
+    target:
       entity_id: light.cole_ceiling_lights
     data:
       brightness_pct: '{{ trigger.to_state.state | int }}'
       color_temp_kelvin: 2700
-    action: light.turn_on
   mode: queued
 - id: '1758860985508'
   alias: Toggle Dylan's Lights
@@ -282,85 +281,57 @@
   max: 10
   max_exceeded: silent
 - id: '1758941535439'
-  alias: Cole Single Encoder Press Light Toggle
+  alias: Cole Light Encoder Single Press
   description: ''
   triggers:
-  - trigger: state
-    entity_id:
-    - sensor.esp32_sensor_suite_esp32_encoder_press
-    from: No Press
-    to: Single
-  conditions: []
+  - trigger: mqtt
+    topic: home/apartment/switch01
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.payload_json.event | default('''') == ''enc_click''
+      }}'
   actions:
-  - action: light.toggle
-    metadata: {}
-    data:
-      color_temp_kelvin: 2700
-      brightness_pct: 75
-    target:
+  - if:
+    - condition: state
       entity_id: light.cole_ceiling_lights
+      state: 'on'
+    then:
+    - action: light.turn_off
+      target:
+        entity_id: light.cole_ceiling_lights
+    else:
+    - action: light.turn_on
+      data:
+        color_temp_kelvin: 2700
+        brightness_pct: 75
+      target:
+        entity_id: light.cole_ceiling_lights
   mode: single
 - id: '1758941670624'
   alias: cole Sync Encoder ceiling lights
   triggers:
-  - entity_id:
-    - light.cole_door_ceiling_bulb
-    trigger: state
+  - trigger: state
+    entity_id:
+    - light.cole_ceiling_lights
     attribute: brightness
   conditions:
   - condition: state
-    entity_id: sensor.esp32_encoder_control_esp32_encoder_direction
-    state: unavailable
+    entity_id: light.cole_ceiling_lights
+    state: 'on'
+  - condition: template
+    value_template: '{% set light_pct = ((state_attr(''light.cole_ceiling_lights'',
+      ''brightness'') | float(0) / 2.55) | round(0)) | int %} {% set enc_val = states(''number.esp32_encoder_control_encoder_cole_light'')
+      | int(0) %} {{ (light_pct - enc_val) | abs > 2 }}
+
+      '
   actions:
-  - sequence:
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 20
-        milliseconds: 0
-    - if:
-      - condition: state
-        entity_id: sensor.esp32_encoder_control_esp32_encoder_direction
-        state: unavailable
-      then:
-      - target:
-          entity_id: number.esp32_encoder_control_encoder_cole_light
-        data:
-          value: '{{ [1, (state_attr(trigger.entity_id, ''brightness'') | float(0)
-            / 2.54) | round(0)] | max }}'
-        action: number.set_value
-  mode: single
-- id: '1759678194931'
-  alias: Bamboo Water Level Notification
-  description: ''
-  triggers:
-  - trigger: numeric_state
-    entity_id:
-    - sensor.cole_water_sensor_raw_water_level
-    below: 1000
-  conditions: []
-  actions:
-  - action: notify.mobile_app_coles_iphone
-    metadata: {}
+  - action: number.set_value
+    target:
+      entity_id: number.esp32_encoder_control_encoder_cole_light
     data:
-      message: WATER MEEEEEE! - Peter
-  - repeat:
-      until:
-      - condition: numeric_state
-        entity_id: sensor.cole_water_sensor_raw_water_level
-        above: 1500
-      sequence:
-      - sequence:
-        - action: notify.mobile_app_coles_iphone
-          metadata: {}
-          data:
-            message: WATER MEEEEEE! - Peter
-        - delay:
-            hours: 1
-            minutes: 0
-            seconds: 0
-            milliseconds: 0
-  mode: single
+      value: '{{ [[((state_attr(''light.cole_ceiling_lights'', ''brightness'') | float(0)
+        / 2.55) | round(0)), 1] | max, 100] | min }}'
+  mode: restart
 - id: '1760063685340'
   alias: LR Clear
   description: ''
@@ -500,44 +471,6 @@
     target:
       entity_id: scene.christmas_off
   mode: single
-- id: '1762147352675'
-  alias: Cole Room Morning Auto
-  description: ''
-  triggers:
-  - trigger: time
-    at: 07:55:00
-    weekday:
-    - mon
-    - tue
-    - wed
-    - thu
-    - fri
-  conditions: []
-  actions:
-  - type: turn_off
-    device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
-    entity_id: dd6bae96361b421acaaca380f9746581
-    domain: switch
-  - type: turn_on
-    device_id: e6ca15576d17c5703666eee8add05dea
-    entity_id: 7caa56ffa81b78095c910f89f203dccc
-    domain: switch
-  - device_id: c5ed8f249c2735270cc20f4ae6645f6e
-    domain: humidifier
-    entity_id: a96474326a39d65e071bd91775d6e9a7
-    type: set_humidity
-    humidity: 45
-  - sequence:
-    - delay:
-        hours: 0
-        minutes: 6
-        seconds: 0
-        milliseconds: 0
-    - type: turn_on
-      device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
-      entity_id: dd6bae96361b421acaaca380f9746581
-      domain: switch
-  mode: single
 - id: '1762182074847'
   alias: Christmas Toggle
   description: ''
@@ -563,54 +496,6 @@
       data: {}
       target:
         entity_id: scene.christmas_off
-  mode: single
-- id: '1762920466987'
-  alias: Cole Closet Motion Light
-  description: ''
-  triggers:
-  - type: motion
-    device_id: 2a8dcd883cc8f0551621cc68f4339fb7
-    entity_id: 3d6529e76e2084319fd5d3b3bdc4e88e
-    domain: binary_sensor
-    trigger: device
-  conditions: []
-  actions:
-  - action: light.turn_on
-    metadata: {}
-    data: {}
-    target:
-      device_id: 658823d8eb3f4197cae2f01142b0d704
-  - delay:
-      hours: 0
-      minutes: 1
-      seconds: 0
-      milliseconds: 0
-  - action: light.turn_off
-    metadata: {}
-    data: {}
-    target:
-      entity_id: light.smart_rgbtw_bulb
-  mode: single
-- id: '1763101472892'
-  alias: Cole's Door Security
-  description: ''
-  triggers:
-  - type: opened
-    device_id: 3755ac5a25b4a5624fd241aa94c03952
-    entity_id: 69ca60e5bf2a6a62d940abde86aa009b
-    domain: binary_sensor
-    trigger: device
-  conditions:
-  - condition: not
-    conditions:
-    - condition: state
-      entity_id: person.cole
-      state: home
-  actions:
-  - action: notify.mobile_app_coles_phone
-    metadata: {}
-    data:
-      message: Door Opened
   mode: single
 - id: '1763496708936'
   alias: Living Room Full
@@ -780,24 +665,6 @@
     target:
       entity_id: light.bathroom_light
     data: {}
-  mode: single
-- id: '1768365481522'
-  alias: Cole Fan on
-  description: ''
-  triggers:
-  - trigger: time
-    at: 00:00:00
-  conditions: []
-  actions:
-  - type: turn_on
-    device_id: ebd3df2c6e5507bb5f9b87cf1c8e39d6
-    entity_id: dd6bae96361b421acaaca380f9746581
-    domain: switch
-  - device_id: c5ed8f249c2735270cc20f4ae6645f6e
-    domain: humidifier
-    entity_id: a96474326a39d65e071bd91775d6e9a7
-    type: set_humidity
-    humidity: 60
   mode: single
 - id: '1768437752336'
   alias: Scary Noise!
@@ -1522,13 +1389,11 @@
     - light.hallway_light_2
     - light.third_reality_inc_3rcb01057z_3
     - light.third_reality_inc_3rcb01057z_4
-    - light.cole_door_ceiling_bulb
-    - light.cole_street_ceiling_bulb
-    - light.smart_rgbtw_bulb
-    - light.smart_rgbtw_bulb_2
-    from: 'on'
+    from:
+    - 'on'
     id: turned_off
-    to: 'off'
+    to:
+    - 'off'
     trigger: state
   - entity_id:
     - light.dylan_light1
@@ -1539,13 +1404,11 @@
     - light.hallway_light_2
     - light.third_reality_inc_3rcb01057z_3
     - light.third_reality_inc_3rcb01057z_4
-    - light.cole_door_ceiling_bulb
-    - light.cole_street_ceiling_bulb
-    - light.smart_rgbtw_bulb
-    - light.smart_rgbtw_bulb_2
-    from: 'off'
+    from:
+    - 'off'
     id: turned_on
-    to: 'on'
+    to:
+    - 'on'
     trigger: state
   conditions: []
   actions:
@@ -1753,24 +1616,66 @@
     note: Spotify only lists the MA Connect device sometimes; the fallback keeps the
       song but not the playlist order.
     then:
-    - action: media_player.media_stop
-      target:
+    - if:
+      - condition: state
         entity_id: media_player.50in_tcl_roku_tv
-      continue_on_error: true
-      note: Flush the old AirPlay buffer so the previous song does not leak in after
-        the transfer.
+        state: 'off'
+      note: Spotify will not transfer to the Connect device while the MA player is
+        off, so power it on first (MA power control wakes the receiver).
+      then:
+      - action: media_player.turn_on
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+      - wait_template: '{{ not is_state(''media_player.50in_tcl_roku_tv'', ''off'')
+          }}'
+        timeout:
+          seconds: 15
+        continue_on_timeout: true
+      - delay:
+          seconds: 1
+      else:
+      - action: media_player.media_stop
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+        continue_on_error: true
+        note: Flush the old AirPlay buffer so the previous song does not leak in after
+          the transfer.
     - action: media_player.select_source
       data:
         source: '{{ connect_device }}'
       target:
         entity_id: media_player.spotify_dylan
+    - delay:
+        seconds: 6
+    - action: homeassistant.update_entity
+      target:
+        entity_id: media_player.spotify_dylan
+    - if:
+      - condition: state
+        entity_id: media_player.spotify_dylan
+        attribute: source
+        state: Living Room Echo
+      note: 'Transfer did not take: fall back to pausing the Echo and playing the
+        track through Music Assistant.'
+      then:
+      - action: media_player.media_pause
+        target:
+          entity_id: media_player.dylan_s_2nd_echo_dot
+      - action: music_assistant.play_media
+        target:
+          entity_id: media_player.50in_tcl_roku_tv
+        data:
+          media_id: '{{ track }}'
+          media_type: track
+          enqueue: replace
+          radio_mode: true
   max_exceeded: silent
   mode: single
 - id: '1796516757202'
   alias: Living Room Receiver idle off
-  description: Puts the receiver in standby after 15 min with Living Room Speakers
-    not playing, the TV off and the receiver on the TV input (so TV watching and Bluetooth
-    on the CD input are never cut).
+  description: Puts the receiver in standby as soon as the TV turns off, or after
+    15 min idle, as long as Living Room Speakers are not playing and the receiver
+    is on the TV input (Bluetooth on CD is never cut).
   triggers:
   - for:
       minutes: 15
@@ -1781,6 +1686,26 @@
       ''on'') and not is_state(''media_player.50in_tcl_roku_tv'', ''playing'') and
       is_state(''media_player.living_room_tv'', ''off'') and is_state(''select.living_room_living_room_receiver_esp_source'',
       ''TV'') }}'
+    id: idle_15
+  - trigger: state
+    entity_id: media_player.living_room_tv
+    to: 'off'
+    id: tv_off
+  conditions:
+  - condition: state
+    entity_id: switch.living_room_living_room_receiver_esp_power
+    state: 'on'
+  - condition: state
+    entity_id: media_player.living_room_tv
+    state: 'off'
+  - condition: state
+    entity_id: select.living_room_living_room_receiver_esp_source
+    state: TV
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: media_player.50in_tcl_roku_tv
+      state: playing
   actions:
   - action: media_player.turn_off
     note: Turning the MA player off also turns the receiver off via its power control.
@@ -1854,3 +1779,119 @@
           entity_id: media_player.50in_tcl_roku_tv
   max: 5
   mode: queued
+- id: '1796582624314'
+  alias: 'Bridge: Encoder Delta to Light Number'
+  triggers:
+  - trigger: mqtt
+    topic: home/apartment/switch01
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.payload_json.event | default('''') == ''rotate'' }}'
+  actions:
+  - action: number.set_value
+    target:
+      entity_id: number.esp32_encoder_control_encoder_cole_light
+    data:
+      value: '{% set current = states(''number.esp32_encoder_control_encoder_cole_light'')
+        | int(50) %} {% set step = (trigger.payload_json.delta | int(0)) * 5 %} {{
+        [[current + step, 1] | max, 100] | min }}
+
+        '
+  mode: queued
+- id: '1796583210515'
+  alias: 'Bridge: Sync Encoder Number State'
+  triggers:
+  - trigger: mqtt
+    topic: home/esp32_sensor_suite/encoder/set
+  actions:
+  - action: mqtt.publish
+    data:
+      topic: home/esp32_sensor_suite/encoder/state
+      payload: '{{ trigger.payload }}'
+      retain: true
+  mode: queued
+- id: '1796606927886'
+  alias: Living Room receiver IR line alert
+  description: 'Warns when the receiver''s IR line (MFX 450 ESP) is unhealthy: the
+    resting voltage sags (the Dec 2026 failure where the receiver ignored every remote),
+    or the ESP sends frames that never reach the line. Runbook: embedded-projects
+    mfx450_remote README, ''If it stops responding''.'
+  triggers:
+  - below: 3.5
+    entity_id: sensor.living_room_living_room_receiver_esp_ir_line_voltage
+    for:
+      minutes: 1
+    id: sag
+    note: Healthy idle is ~4.3-4.5 V. Also fires if the receiver loses mains power.
+    trigger: numeric_state
+  - for:
+      seconds: 30
+    id: missing_frames
+    note: The listener should see every frame the ESP sends; a gap means the wiring
+      came loose.
+    trigger: template
+    value_template: '{{ states(''sensor.living_room_living_room_receiver_esp_frames_sent'')
+      | int(0) - states(''sensor.living_room_living_room_receiver_esp_frames_seen'')
+      | int(0) >= 10 }}'
+  conditions:
+  - condition: state
+    entity_id: switch.living_room_living_room_receiver_esp_hold_ir_line_low
+    note: The multimeter hold test pulls the line low on purpose.
+    state: 'off'
+  actions:
+  - variables:
+      msg: '{% if trigger.id == ''sag'' %}The receiver''s IR line is down to {{ states(''sensor.living_room_living_room_receiver_esp_ir_line_voltage'')
+        | float(0) | round(2) }} V (healthy is ~4.4 V). It may ignore remotes and
+        Home Assistant. Check mains power and the pin 1 wire.{% else %}The receiver
+        ESP sent IR frames that never reached the line. A wire on the breadboard has
+        probably come loose.{% endif %}'
+  - action: notify.mobile_app_zickus_mobile
+    data:
+      message: '{{ msg }}'
+      title: Living room receiver
+  - action: persistent_notification.create
+    data:
+      message: '{{ msg }}'
+      notification_id: receiver_ir_line
+      title: Living room receiver
+  - delay:
+      minutes: 30
+    note: Cooldown so a lasting fault sends one alert per half hour.
+  max_exceeded: silent
+  mode: single
+- id: '1796608512550'
+  alias: Cole Closet Light Activation
+  description: ''
+  use_blueprint:
+    path: homeassistant/motion_light.yaml
+    input:
+      motion_entity: binary_sensor.cole_s_room_cole_closet_sensor_cole_closet_motion
+      light_target:
+        entity_id: light.smart_rgbtw_bulb
+      no_motion_wait: 120
+- id: '1796618758785'
+  alias: Living Room Receiver on with TV
+  description: When the Living Room TV turns on, wake the receiver on the TV input
+    (power on also re-selects TV if it was on CD, so TV gets priority over Bluetooth).
+    Someone can switch back to CD on the front panel and it stays.
+  triggers:
+  - entity_id: media_player.living_room_tv
+    from:
+    - 'off'
+    - unavailable
+    - unknown
+    note: The Roku often drops to unavailable in standby, so count waking from either.
+    to:
+    - 'on'
+    - idle
+    - playing
+    - paused
+    trigger: state
+  actions:
+  - action: switch.turn_on
+    note: ESP power on = TV select (wakes) + volume resync; if already on it only
+      re-selects TV.
+    target:
+      entity_id: switch.living_room_living_room_receiver_esp_power
+  max_exceeded: silent
+  mode: single
