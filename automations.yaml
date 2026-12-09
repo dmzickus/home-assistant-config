@@ -977,7 +977,8 @@
   mode: single
 - id: '1793570400051'
   alias: Dylan's Lights Knob Step
-  description: 'Knob v2: coalesced encoder detents (signed int) -> 10% per detent'
+  description: 'Knob (v2+, ESP-NOW v3): coalesced encoder detents (signed int) ->
+    10% per detent'
   triggers:
   - topic: home/lights/esp32/brightness/step
     trigger: mqtt
@@ -986,8 +987,8 @@
   actions:
   - action: light.turn_on
     data:
-      brightness_step_pct: '{{ ((trigger.payload | int(0)) * 10) | max(-100) | min(100)
-        }}'
+      brightness_step_pct: '{{ [[(trigger.payload | int(0)) * 10, -100] | max, 100]
+        | min }}'
       transition: 0
     target:
       entity_id: light.dylan_s_lights_2
@@ -1893,5 +1894,129 @@
       re-selects TV.
     target:
       entity_id: switch.living_room_living_room_receiver_esp_power
+  max_exceeded: silent
+  mode: single
+- id: '1796721535101'
+  alias: 'Mesh OTA: GitHub webhook'
+  description: 'Called by the Mesh OTA GitHub workflow (dmzickus/embedded-projects)
+    after it publishes new firmware. Body: {"node": "<device_id>"}. Only the node
+    name is used; the firmware itself is downloaded from the repo''s release by ha_meshflash.sh,
+    which also enforces the node allowlist.'
+  triggers:
+  - allowed_methods:
+    - POST
+    local_only: false
+    trigger: webhook
+    webhook_id: REDACTED
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.json is mapping and trigger.json.get(''node'') in
+      [''dylan_light_knob''] }}'
+  actions:
+  - action: script.mesh_flash_node
+    data:
+      node: '{{ trigger.json.node }}'
+  mode: queued
+- id: '1796721540270'
+  alias: 'Mesh OTA: result notification'
+  description: 'Turns a mesh OTA outcome into a persistent notification. The node
+    itself is the source of truth: dylan_light_knob reports ota_ok / ota_fail on its
+    status topic. The gateway''s own ''OTA WARNING: No confirmation'' is ignored when
+    the node confirms, because the gateway (current firmware) times out its 15 s verify
+    window instantly after a long stream.'
+  triggers:
+  - id: ok
+    payload: ota_ok
+    topic: home/lights/esp32/status
+    trigger: mqtt
+  - id: fail
+    payload: ota_fail
+    topic: home/lights/esp32/status
+    trigger: mqtt
+  - id: gateway
+    topic: home/ota/status
+    trigger: mqtt
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: ok
+      sequence:
+      - continue_on_timeout: true
+        timeout:
+          seconds: 30
+        wait_for_trigger:
+        - topic: home/lights/esp32/status
+          trigger: mqtt
+      - action: persistent_notification.create
+        data:
+          message: Flashed and verified by the knob.{% if wait.trigger and wait.trigger.payload_json
+            is defined and wait.trigger.payload_json.fw is defined %} Now running
+            v{{ wait.trigger.payload_json.fw }}.{% endif %}
+          notification_id: mesh_ota_dylan_light_knob
+          title: 'Mesh OTA: dylan_light_knob ✅'
+    - conditions:
+      - condition: trigger
+        id: fail
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: The knob reported a flash/verification failure. It kept its old
+            firmware.
+          notification_id: mesh_ota_dylan_light_knob
+          title: 'Mesh OTA: dylan_light_knob ⚠️'
+    - conditions:
+      - condition: trigger
+        id: gateway
+      - condition: template
+        value_template: '{{ trigger.payload is search(''OTA FAILED|failed|canceled'')
+          or (trigger.payload is search(''OTA WARNING'') and ''dylan_light_knob''
+          not in trigger.payload) }}'
+      sequence:
+      - variables:
+          node: '{{ (trigger.payload | regex_findall(''(?:(?:for|to|from) |VERIFIED:
+            |FAILED: )([a-z0-9_]+)'') or [''unknown'']) | first }}'
+      - action: persistent_notification.create
+        data:
+          message: '{{ trigger.payload }}'
+          notification_id: mesh_ota_{{ node }}
+          title: 'Mesh OTA: {{ node }} ⚠️'
+  mode: parallel
+- id: '1796780550314'
+  alias: Living Room Receiver wake check + wake volume
+  description: 'Every time the receiver Power switch goes off -> on (TV, Music Assistant/Alexa
+    music, dashboard): re-send the TV-select wake once in case the first press was
+    missed (harmless if it''s already awake), then step the volume to Wake Volume
+    from the tracked value. No 0-sweep resync.'
+  triggers:
+  - entity_id: switch.living_room_living_room_receiver_esp_power
+    from: 'off'
+    to: 'on'
+    trigger: state
+  actions:
+  - delay:
+      seconds: 2
+    note: Let the ESP's own wake press finish.
+  - action: esphome.mfx450_remote_send_rc5
+    data:
+      addr: 0
+      cmd: 63
+      frames: 7
+    note: 'Second wake press: on 2026-12-08 the first one was missed and the receiver
+      stayed in standby.'
+  - delay:
+      seconds: 3
+    note: Receiver needs a moment after waking before it takes volume keys.
+  - above: 0
+    condition: numeric_state
+    entity_id: number.living_room_living_room_receiver_esp_wake_volume
+    note: Wake Volume 0 = keep last volume.
+  - action: number.set_value
+    data:
+      value: '{{ states(''number.living_room_living_room_receiver_esp_wake_volume'')
+        | int(15) }}'
+    target:
+      entity_id: number.living_room_living_room_receiver_esp_volume
   max_exceeded: silent
   mode: single

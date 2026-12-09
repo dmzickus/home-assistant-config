@@ -2498,3 +2498,33 @@ tv_game_box:
           entity_id: media_player.living_room_tv
           state: tvinput.hdmi1
         - '{{ repeat.index >= 5 }}'
+mesh_flash_node:
+  alias: 'Mesh: flash node (latest firmware)'
+  description: 'Downloads the node''s latest firmware from the dmzickus/embedded-projects
+    release mesh-<node> and flashes it over the ESP-NOW mesh gateway (shell_command.mesh_flash
+    -> /config/mesh/ha_meshflash.sh). Runs in the background; the result arrives on
+    MQTT home/ota/status. Log: /config/mesh/<node>.log'
+  fields:
+    node:
+      default: dylan_light_knob
+      description: Mesh device_id to flash
+      name: Node
+      required: true
+      selector:
+        select:
+          options:
+          - dylan_light_knob
+  icon: mdi:chip
+  mode: queued
+  sequence:
+  - action: shell_command.mesh_flash
+    data:
+      node: '{{ node }}'
+    response_variable: result
+  - action: persistent_notification.create
+    data:
+      message: '{% if result.returncode == 0 %}Update started. Waiting for {{ node
+        }} to check in (up to 60 s), then it streams for a few minutes.{% else %}Couldn''t
+        start: {{ result.stderr }}{% endif %}'
+      notification_id: mesh_ota_{{ node }}
+      title: 'Mesh OTA: {{ node }}'

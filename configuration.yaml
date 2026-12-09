@@ -20,3 +20,8 @@ template: !include templates.yaml
 # Nightly config export to GitHub (see github_export/export.py)
 shell_command:
   github_export: python3 /config/github_export/export.py
+  mesh_flash: bash /config/mesh/ha_meshflash.sh {{ node }}
+  mesh_update_tools: >-
+    mkdir -p /config/mesh &&
+    curl -fsSL -o /config/mesh/meshflash.sh https://raw.githubusercontent.com/dmzickus/embedded-projects/main/tools/meshflash.sh &&
+    curl -fsSL -o /config/mesh/ha_meshflash.sh https://raw.githubusercontent.com/dmzickus/embedded-projects/main/tools/ha_meshflash.sh
