@@ -2020,3 +2020,45 @@
       entity_id: number.living_room_living_room_receiver_esp_volume
   max_exceeded: silent
   mode: single
+- id: '1796930046957'
+  alias: Internet Outage Logger
+  description: Logs every internet drop/recovery to the logbook (with whether the
+    Spectrum router itself answered) and counts drops. For evidence to give Spectrum.
+  triggers:
+  - entity_id: binary_sensor.internet
+    from: 'on'
+    id: down
+    to: 'off'
+    trigger: state
+  - entity_id: binary_sensor.internet
+    from: 'off'
+    id: up
+    to: 'on'
+    trigger: state
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: down
+      sequence:
+      - action: counter.increment
+        target:
+          entity_id: counter.internet_drops
+      - action: logbook.log
+        data:
+          entity_id: binary_sensor.internet
+          message: went DOWN (router {{ 'reachable, so the problem is past the router
+            (Spectrum line/modem)' if is_state('binary_sensor.ping_router', 'on')
+            else 'also unreachable, so the router itself dropped' }})
+          name: Internet
+    - conditions:
+      - condition: trigger
+        id: up
+      sequence:
+      - action: logbook.log
+        data:
+          entity_id: binary_sensor.internet
+          message: back UP after {{ ((now() - trigger.from_state.last_changed).total_seconds()
+            / 60) | round(1) }} min
+          name: Internet
+  mode: queued

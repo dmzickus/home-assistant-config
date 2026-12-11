@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "internet_drops",
+      "name": "Internet Drops",
+      "icon": "mdi:wan",
+      "minimum": 0,
+      "restore": true,
+      "initial": 0,
+      "maximum": null,
+      "step": 1
+    }
+  ]
+}
