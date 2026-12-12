@@ -1675,8 +1675,8 @@
 - id: '1796516757202'
   alias: Living Room Receiver idle off
   description: Puts the receiver in standby as soon as the TV turns off, or after
-    15 min idle, as long as Living Room Speakers are not playing and the receiver
-    is on the TV input (Bluetooth on CD is never cut).
+    15 min idle, as long as Living Room Speakers (MA) and Spotify on the Roku are
+    not playing and the receiver is on the TV input (Bluetooth on CD is never cut).
   triggers:
   - for:
       minutes: 15
@@ -1686,7 +1686,8 @@
     value_template: '{{ is_state(''switch.living_room_living_room_receiver_esp_power'',
       ''on'') and not is_state(''media_player.50in_tcl_roku_tv'', ''playing'') and
       is_state(''media_player.living_room_tv'', ''off'') and is_state(''select.living_room_living_room_receiver_esp_source'',
-      ''TV'') }}'
+      ''TV'') and not (is_state(''media_player.spotify_dylan'', ''playing'') and is_state_attr(''media_player.spotify_dylan'',
+      ''source'', ''50" TCL Roku TV'')) }}'
     id: idle_15
   - trigger: state
     entity_id: media_player.living_room_tv
@@ -1707,6 +1708,18 @@
     - condition: state
       entity_id: media_player.50in_tcl_roku_tv
       state: playing
+  - condition: not
+    note: Spotify Connect playing straight on the Roku (screen off) counts as music.
+    conditions:
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: media_player.spotify_dylan
+        state: playing
+      - condition: state
+        entity_id: media_player.spotify_dylan
+        attribute: source
+        state: 50" TCL Roku TV
   actions:
   - action: media_player.turn_off
     note: Turning the MA player off also turns the receiver off via its power control.
@@ -1874,7 +1887,8 @@
   alias: Living Room Receiver on with TV
   description: When the Living Room TV turns on, wake the receiver on the TV input
     (power on also re-selects TV if it was on CD, so TV gets priority over Bluetooth).
-    Someone can switch back to CD on the front panel and it stays.
+    Someone can switch back to CD on the front panel and it stays. Also wakes it when
+    Spotify starts playing on the Roku (Spotify Connect, screen off).
   triggers:
   - entity_id: media_player.living_room_tv
     from:
@@ -1888,6 +1902,23 @@
     - playing
     - paused
     trigger: state
+  - trigger: media_player.started_playing
+    target:
+      entity_id: media_player.spotify_dylan
+    id: spotify
+    note: Spotify Connect straight on the Roku plays with the screen off, so the TV
+      entity stays off.
+  conditions:
+  - condition: or
+    conditions:
+    - condition: not
+      conditions:
+      - condition: trigger
+        id: spotify
+    - condition: state
+      entity_id: media_player.spotify_dylan
+      attribute: source
+      state: 50" TCL Roku TV
   actions:
   - action: switch.turn_on
     note: ESP power on = TV select (wakes) + volume resync; if already on it only
@@ -2062,3 +2093,148 @@
             / 60) | round(1) }} min
           name: Internet
   mode: queued
+- id: '1796983043398'
+  alias: Auto-Update
+  description: 'Nightly 3:30: config check, backup, install every pending update (apps,
+    HACS, firmware), then Core (skips .0 releases) or OS, one reboot per night. Also:
+    if Nabu Casa remote access is down 15 min and a Core update is pending, install
+    it right away (security blocks like the Dec 2026 orjson one).'
+  triggers:
+  - at: 03:30:00
+    id: nightly
+    trigger: time
+  - entity_id: binary_sensor.remote_ui
+    for:
+      minutes: 15
+    id: remote_down
+    note: Nabu Casa cuts remote access for vulnerable versions; catch that without
+      waiting for the night run.
+    to: 'off'
+    trigger: state
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: remote_down
+      sequence:
+      - action: notify.mobile_app_zickus_mobile
+        data:
+          message: '{{ ''Core update pending - installing now.'' if is_state(core,
+            ''on'') else ''No Core update pending - check Settings > Home Assistant
+            Link.'' }}'
+          title: HA remote access down
+      - condition: state
+        entity_id: update.home_assistant_core_update
+        state: 'on'
+      - action: update.install
+        data:
+          backup: true
+        target:
+          entity_id: update.home_assistant_core_update
+    - conditions:
+      - condition: trigger
+        id: nightly
+      sequence:
+      - action: homeassistant.check_config
+        note: Stops the run if config is invalid, so nothing restarts into a broken
+          config.
+      - variables:
+          core_ok: '{{ is_state(core,''on'') and (state_attr(core,''latest_version'')
+            or ''0.0.0'').split(''.'')[2] | int(0) >= 1 }}'
+          os_ok: '{{ is_state(os,''on'') }}'
+          pending: '{{ states.update | selectattr(''state'',''eq'',''on'') | rejectattr(''entity_id'',''in'',[core,
+            os, ''update.home_assistant_supervisor_update'']) | map(attribute=''entity_id'')
+            | list }}'
+      - if:
+        - condition: template
+          value_template: '{{ pending | count == 0 and not core_ok and not os_ok }}'
+        then:
+        - stop: Nothing to update
+      - action: backup.create_automatic
+      - repeat:
+          for_each: '{{ pending }}'
+          sequence:
+          - action: update.install
+            continue_on_error: true
+            target:
+              entity_id: '{{ repeat.item }}'
+      - action: notify.mobile_app_zickus_mobile
+        data:
+          message: '{{ (pending | map(''state_attr'',''friendly_name'') | join('',
+            '')) if pending else ''No app/HACS/firmware updates'' }}{{ '' + Core ''
+            ~ state_attr(core,''latest_version'') if core_ok else ('' + OS '' ~ state_attr(os,''latest_version'')
+            if os_ok else '''') }}. Supervisor rolls Core back if it fails to start.'
+          title: HA nightly updates
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ core_ok }}'
+          sequence:
+          - action: update.install
+            target:
+              entity_id: update.home_assistant_core_update
+        - conditions:
+          - condition: template
+            value_template: '{{ os_ok }}'
+          sequence:
+          - action: update.install
+            target:
+              entity_id: update.home_assistant_operating_system_update
+        - conditions:
+          - condition: template
+            value_template: '{{ pending | count > 0 }}'
+          sequence:
+          - action: homeassistant.restart
+            note: Loads updated HACS integrations.
+  max_exceeded: silent
+  mode: single
+  variables:
+    core: update.home_assistant_core_update
+    os: update.home_assistant_operating_system_update
+- id: '1797027620452'
+  alias: Living Room Receiver quiet volume resync
+  description: The ESP tracks the Magnavox volume blind, so it drifts over a long
+    session. When the TV has been on but not playing for 2 min (home screen, idle,
+    paused) and no music is going to the receiver, press Resync Volume (hold to 0,
+    then back up to the tracked volume) so the sweep isn't heard. At most once an
+    hour. The receiver also re-anchors before every standby.
+  triggers:
+  - entity_id: media_player.living_room_tv
+    for:
+      minutes: 2
+    to:
+    - 'on'
+    - idle
+    - paused
+    - standby
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: switch.living_room_living_room_receiver_esp_power
+    state: 'on'
+  - condition: state
+    entity_id: select.living_room_living_room_receiver_esp_source
+    state: TV
+  - condition: state
+    entity_id: switch.living_room_living_room_receiver_esp_muted
+    state: 'off'
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: media_player.50in_tcl_roku_tv
+      state: playing
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: media_player.spotify_dylan
+      state: playing
+    note: Spotify Connect playing straight on the Roku counts as music.
+  - condition: template
+    note: 'Rate limit: at most one resync per hour.'
+    value_template: '{{ this.attributes.last_triggered is none or now() - this.attributes.last_triggered
+      > timedelta(hours=1) }}'
+  actions:
+  - action: button.press
+    target:
+      entity_id: button.living_room_living_room_receiver_esp_resync_volume
+  mode: single
