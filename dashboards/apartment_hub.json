@@ -227,6 +227,16 @@
             "navigation_path": "/apartment-hub/living-room-devices"
           },
           "type": "custom:mushroom-template-badge"
+        },
+        {
+          "type": "custom:mushroom-template-badge",
+          "content": "Receiver",
+          "icon": "mdi:remote",
+          "color": "green",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/apartment-hub/receiver-remote"
+          }
         }
       ],
       "icon": "mdi:sofa",
@@ -729,6 +739,252 @@
       "subview": true,
       "title": "Remote",
       "type": "sections"
+    },
+    {
+      "title": "Receiver Remote",
+      "path": "receiver-remote",
+      "icon": "mdi:remote",
+      "type": "sections",
+      "subview": true,
+      "back_path": "/apartment-hub/living-room",
+      "max_columns": 2,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Receiver",
+              "icon": "mdi:speaker"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.living_room_living_room_receiver_esp_power",
+              "name": "Power",
+              "icon": "mdi:power",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "switch.living_room_living_room_receiver_esp_muted",
+              "name": "Mute",
+              "icon": "mdi:volume-mute",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "number.living_room_living_room_receiver_esp_volume",
+              "name": "Volume (0–50)",
+              "icon": "mdi:volume-high",
+              "features": [
+                {
+                  "type": "numeric-input",
+                  "style": "buttons"
+                }
+              ],
+              "features_position": "bottom",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "select.living_room_living_room_receiver_esp_source",
+              "name": "Source",
+              "icon": "mdi:import",
+              "features": [
+                {
+                  "type": "select-options"
+                }
+              ],
+              "features_position": "inline",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Setup menu",
+              "icon": "mdi:menu"
+            },
+            {
+              "type": "shortcut",
+              "label": "Menu",
+              "icon": "mdi:menu",
+              "color": "purple",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 82,
+                  "frames": 7
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "Up",
+              "icon": "mdi:chevron-up",
+              "color": "blue",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 80,
+                  "frames": 5
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "Exit",
+              "icon": "mdi:close",
+              "color": "grey",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 83,
+                  "frames": 7
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "Left",
+              "icon": "mdi:chevron-left",
+              "color": "blue",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 85,
+                  "frames": 5
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "OK",
+              "icon": "mdi:check",
+              "color": "green",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 87,
+                  "frames": 7
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "Right",
+              "icon": "mdi:chevron-right",
+              "color": "blue",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 86,
+                  "frames": 5
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "Display",
+              "icon": "mdi:information-outline",
+              "color": "grey",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 15,
+                  "frames": 7
+                }
+              }
+            },
+            {
+              "type": "shortcut",
+              "label": "Down",
+              "icon": "mdi:chevron-down",
+              "color": "blue",
+              "vertical": true,
+              "grid_options": {
+                "columns": 4,
+                "rows": 2
+              },
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "esphome.mfx450_remote_send_rc5",
+                "data": {
+                  "addr": 17,
+                  "cmd": 81,
+                  "frames": 5
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
