@@ -20,3 +20,15 @@
       state: 'off'
   icon: mdi:string-lights-off
   metadata: {}
+- id: hannah_warm
+  name: Hannah Warm
+  entities:
+    light.dylans_closet_light:
+      brightness: 255
+      color_temp_kelvin: 3300
+      state: 'on'
+    light.hallway_light_2:
+      brightness: 255
+      color_temp_kelvin: 3300
+      state: 'on'
+  icon: mdi:lightbulb-on
