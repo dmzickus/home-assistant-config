@@ -2095,10 +2095,13 @@
   mode: queued
 - id: '1796983043398'
   alias: Auto-Update
-  description: 'Nightly 3:30: config check, backup, install every pending update (apps,
-    HACS, firmware), then Core (skips .0 releases) or OS, one reboot per night. Also:
-    if Nabu Casa remote access is down 15 min and a Core update is pending, install
-    it right away (security blocks like the Dec 2026 orjson one).'
+  description: 'Nightly 3:30: config check, then install what has waited 2+ nights
+    and Health Check (sensor.health_check_updates) flags nothing about. Flagged or
+    unchecked updates ask on the phone once per version. Backup first, and nothing
+    installs without a fresh one. Then Core (skips .0 releases) or OS if not flagged,
+    one reboot per night. Also: if Nabu Casa remote access is down 15 min and a Core
+    update is pending, install it right away, unchecked (security blocks like the
+    Dec 2026 orjson one).'
   triggers:
   - at: 03:30:00
     id: nightly
@@ -2142,15 +2145,126 @@
           core_ok: '{{ is_state(core,''on'') and (state_attr(core,''latest_version'')
             or ''0.0.0'').split(''.'')[2] | int(0) >= 1 }}'
           os_ok: '{{ is_state(os,''on'') }}'
-          pending: '{{ states.update | selectattr(''state'',''eq'',''on'') | rejectattr(''entity_id'',''in'',[core,
+          waiting: '{{ states.update | selectattr(''state'',''eq'',''on'') | rejectattr(''entity_id'',''in'',[core,
             os, ''update.home_assistant_supervisor_update'']) | map(attribute=''entity_id'')
             | list }}'
+          today: '{{ (now().timestamp() // 86400) | int }}'
+          started: '{{ now().timestamp() }}'
+          old_seen: '{{ states(''input_text.update_first_seen'') }}'
+          old_since: '{{ states(''input_text.update_waiting_since'') }}'
+          old_asked: '{{ states(''input_text.update_asked'') }}'
+      - variables:
+          seen: '{% set ns = namespace(m={}, new={}) %}{% for p in old_seen.split('','')
+            if '':'' in p %}{% set ns.m = dict(ns.m, **{p.split('':'')[0]: p.split('':'')[1]
+            | int(today)}) %}{% endfor %}{% for e in waiting %}{% set k = ((e ~ ''@''
+            ~ state_attr(e,''latest_version'')) | md5)[:6] %}{% set ns.new = dict(ns.new,
+            **{k: ns.m.get(k, today)}) %}{% endfor %}{% for k, d in ns.m.items() if
+            k not in ns.new and today - d < 10 %}{% set ns.new = dict(ns.new, **{k:
+            d}) %}{% endfor %}{% for k, d in ns.new.items() %}{{ k ~ '':'' ~ d ~ ('',''
+            if not loop.last) if loop.index <= 20 }}{% endfor %}'
+          since: '{% set ns = namespace(m={}, new={}) %}{% for p in old_since.split('','')
+            if '':'' in p %}{% set ns.m = dict(ns.m, **{p.split('':'')[0]: p.split('':'')[1]
+            | int(today)}) %}{% endfor %}{% for e in waiting %}{% set k = (e | md5)[:6]
+            %}{% set ns.new = dict(ns.new, **{k: ns.m.get(k, today)}) %}{% endfor
+            %}{% for k, d in ns.new.items() %}{{ k ~ '':'' ~ d ~ ('','' if not loop.last)
+            if loop.index <= 20 }}{% endfor %}'
+      - action: input_text.set_value
+        continue_on_error: true
+        target:
+          entity_id: input_text.update_first_seen
+        data:
+          value: '{{ seen }}'
+        note: The day each waiting version was first seen. Survives the nightly restart.
+      - action: input_text.set_value
+        continue_on_error: true
+        target:
+          entity_id: input_text.update_waiting_since
+        data:
+          value: '{{ since }}'
+        note: The day each entity started waiting, whatever the version.
+      - variables:
+          aged: '{% set r = namespace(l=[]) %}{% for e in waiting %}{% set k = ((e
+            ~ ''@'' ~ state_attr(e,''latest_version'')) | md5)[:6] ~ '':'' %}{% set
+            j = (e | md5)[:6] ~ '':'' %}{% set days = today - (seen.split(k)[1][:5]
+            | int(today)) if k in seen else 0 %}{% set total = today - (since.split(j)[1][:5]
+            | int(today)) if j in since else 0 %}{% if days >= 2 or (days >= 1 and
+            total >= 7) %}{% set r.l = r.l + [e] %}{% endif %}{% endfor %}{{ r.l }}'
+        note: 'Old enough: this version waited 2 nights, or 1 night if something newer
+          kept coming for a week.'
+      - variables:
+          report: '{% set s = ''sensor.health_check_updates'' %}{% set at = as_timestamp(state_attr(s,
+            ''checked''), 0) %}{{ (state_attr(s, ''updates'') or []) if now().timestamp()
+            - at < 46800 else [] }}'
+        note: What Health Check says about each waiting update. Older than 13 hours
+          counts as no answer.
+      - variables:
+          blocked: '{% set ns = namespace(l=[]) %}{% for e in aged + ([core] if core_ok
+            else []) + ([os] if os_ok else []) %}{% set v = state_attr(e, ''latest_version'')
+            | string %}{% set r = report | selectattr(''e'', ''eq'', e) | selectattr(''v'',
+            ''eq'', v) | list %}{% set why = "Health Check couldn''t check this one."
+            if r | count == 0 else ('''' if r[0].ok is true else (r[0].why or ''Health
+            Check flagged it.'')) %}{% if why %}{% set ns.l = ns.l + [{''e'': e, ''k'':
+            ''k'' ~ ((e ~ ''@'' ~ v) | md5)[:6], ''name'': state_attr(e, ''friendly_name'')
+            | string, ''v'': v, ''why'': why}] %}{% endif %}{% endfor %}{{ ns.l }}'
+        note: 'Flagged (breaking changes, missing notes...) or not checked: these
+          wait for a tap on the phone.'
+      - variables:
+          stop_list: '{{ blocked | map(attribute=''e'') | list }}'
+          ask: '{{ (blocked | rejectattr(''k'', ''in'', old_asked.split('','')) |
+            list)[:5] }}'
+      - variables:
+          pending: '{{ aged | reject(''in'', stop_list) | list }}'
+          core_go: '{{ core_ok and core not in stop_list }}'
+          os_go: '{{ os_ok and os not in stop_list }}'
+          asked: '{{ (blocked | map(attribute=''k'') | select(''in'', old_asked.split('',''))
+            | list + ask | map(attribute=''k'') | list)[:30] | join('','') }}'
+          young: '{{ waiting | reject(''in'', aged) | map(''state_attr'', ''friendly_name'')
+            | join('', '') }}'
+          stuck: '{{ blocked | map(attribute=''name'') | join('', '') }}'
+      - repeat:
+          for_each: '{{ ask }}'
+          sequence:
+          - action: notify.mobile_app_zickus_mobile
+            continue_on_error: true
+            data:
+              title: Look before updating
+              message: '{{ repeat.item.name }} {{ repeat.item.v }}: {{ repeat.item.why
+                }} It stays put until you tap Install now (backup first).'
+              data:
+                tag: security-{{ repeat.item.k }}
+                actions:
+                - action: SECUPD_{{ repeat.item.k }}
+                  title: Install now
+      - action: input_text.set_value
+        continue_on_error: true
+        target:
+          entity_id: input_text.update_asked
+        data:
+          value: '{{ asked }}'
+        note: Ask once per version.
       - if:
         - condition: template
-          value_template: '{{ pending | count == 0 and not core_ok and not os_ok }}'
+          value_template: '{{ pending | count == 0 and not core_go and not os_go }}'
         then:
         - stop: Nothing to update
       - action: backup.create_automatic
+        continue_on_error: true
+      - wait_template: '{{ as_timestamp(states(''sensor.backup_last_successful_automatic_backup''),
+          0) >= started - 5 }}'
+        timeout: 00:05:00
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ as_timestamp(states(''sensor.backup_last_successful_automatic_backup''),
+            0) < started - 5 }}'
+        then:
+        - action: notify.mobile_app_zickus_mobile
+          continue_on_error: true
+          data:
+            title: HA updates skipped
+            message: Tonight's backup didn't finish, so nothing was updated. Check
+              Settings > System > Backups.
+        - stop: No fresh backup
       - repeat:
           for_each: '{{ pending }}'
           sequence:
@@ -2158,31 +2272,40 @@
             continue_on_error: true
             target:
               entity_id: '{{ repeat.item }}'
+      - variables:
+          failed: '{{ pending | select(''is_state'', ''on'') | list }}'
       - action: notify.mobile_app_zickus_mobile
+        continue_on_error: true
         data:
-          message: '{{ (pending | map(''state_attr'',''friendly_name'') | join('',
-            '')) if pending else ''No app/HACS/firmware updates'' }}{{ '' + Core ''
-            ~ state_attr(core,''latest_version'') if core_ok else ('' + OS '' ~ state_attr(os,''latest_version'')
-            if os_ok else '''') }}. Supervisor rolls Core back if it fails to start.'
           title: HA nightly updates
+          message: '{% set done = pending | reject(''in'', failed) | map(''state_attr'',''friendly_name'')
+            | join('', '') %}{{ ''Installed: '' ~ done if done else ''No app/HACS/firmware
+            updates'' }}{{ '' + Core '' ~ state_attr(core,''latest_version'') if core_go
+            else ('' + OS '' ~ state_attr(os,''latest_version'') if os_go else '''')
+            }}.{{ '' Didn\''t install: '' ~ (failed | map(''state_attr'',''friendly_name'')
+            | join('', '')) ~ ''.'' if failed else '''' }}{{ '' Waiting until 2 days
+            old: '' ~ young ~ ''.'' if young else '''' }}{{ '' Needs your OK: '' ~
+            stuck ~ ''.'' if stuck else '''' }}{{ '' Supervisor rolls Core back if
+            it fails to start.'' if core_go else '''' }}'
       - choose:
         - conditions:
           - condition: template
-            value_template: '{{ core_ok }}'
+            value_template: '{{ core_go }}'
           sequence:
           - action: update.install
             target:
               entity_id: update.home_assistant_core_update
         - conditions:
           - condition: template
-            value_template: '{{ os_ok }}'
+            value_template: '{{ os_go }}'
           sequence:
           - action: update.install
             target:
               entity_id: update.home_assistant_operating_system_update
         - conditions:
           - condition: template
-            value_template: '{{ pending | count > 0 }}'
+            value_template: '{{ pending | reject("in", failed) | list | count > 0
+              }}'
           sequence:
           - action: homeassistant.restart
             note: Loads updated HACS integrations.
@@ -2238,3 +2361,168 @@
     target:
       entity_id: button.living_room_living_room_receiver_esp_resync_volume
   mode: single
+- id: '1797986928649'
+  alias: Update requests
+  description: 'Two jobs. 1) Health Check fires ha_healthcheck_security_update when
+    a waiting update''s notes mention a security fix: official Home Assistant apps
+    with nothing else flagged skip the 2-night wait and install in the next 3:30 run
+    (Auto-Update); everything else asks on the phone. 2) Handles every ''Install now''
+    tap (also the ones Auto-Update sends): fresh backup, install, report, restart
+    if needed. The button''s key includes the version, so an old notification can''t
+    install a newer one.'
+  triggers:
+  - event_type: ha_healthcheck_security_update
+    id: found
+    trigger: event
+  - event_type: mobile_app_notification_action
+    id: tap
+    trigger: event
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: found
+      sequence:
+      - note: Only updates that are really waiting, at exactly the version Health
+          Check looked at.
+        variables:
+          ents: '{% set ns = namespace(l=[]) %}{% for e in (trigger.event.data.entity_ids
+            | default([], true)) %}{% if e is string and e.startswith(''update.'')
+            and is_state(e, ''on'') and state_attr(e, ''latest_version'') == trigger.event.data.version
+            and e not in [''update.home_assistant_core_update'', ''update.home_assistant_operating_system_update'',
+            ''update.home_assistant_supervisor_update''] %}{% set ns.l = ns.l + [e]
+            %}{% endif %}{% endfor %}{{ ns.l[:8] }}'
+      - variables:
+          keys: '{% set ns = namespace(l=[]) %}{% for e in ents %}{% set ns.l = ns.l
+            + [''k'' ~ ((e ~ ''@'' ~ state_attr(e, ''latest_version'')) | md5)[:6]]
+            %}{% endfor %}{{ ns.l }}'
+      - condition: template
+        value_template: '{{ ents | count > 0 }}'
+      - else:
+        - action: notify.mobile_app_zickus_mobile
+          data:
+            data:
+              actions:
+              - action: SECUPD_{{ keys | join('_') }}
+                title: Install now
+              tag: security-{{ keys[0] }}
+            message: '{{ trigger.event.data.name }} {{ trigger.event.data.version
+              }} says it fixes a security problem.{{ '' But check first: '' ~ trigger.event.data.why
+              ~ '' It stays put until you tap Install now (backup first).'' if trigger.event.data.why
+              | default('''') else '' Install now (backup first), or ignore this and
+              it installs after the usual 2 days.'' }}'
+            title: Security fix waiting
+        if:
+        - condition: template
+          value_template: '{{ trigger.event.data.official is true and trigger.event.data.clean
+            is true }}'
+        then:
+        - variables:
+            seen: '{% set day = (now().timestamp() // 86400) | int - 2 %}{% set ns
+              = namespace(l=[]) %}{% for k in keys %}{% set ns.l = ns.l + [k[1:] ~
+              '':'' ~ day] %}{% endfor %}{% for p in states(''input_text.update_first_seen'').split('','')
+              if '':'' in p and (''k'' ~ p.split('':'')[0]) not in keys %}{% set ns.l
+              = ns.l + [p] %}{% endfor %}{{ ns.l[:20] | join('','') }}'
+        - action: input_text.set_value
+          data:
+            value: '{{ seen }}'
+          note: Marks it as already waited 2 nights, so the next Auto-Update run installs
+            it.
+          target:
+            entity_id: input_text.update_first_seen
+        - action: notify.mobile_app_zickus_mobile
+          data:
+            data:
+              tag: security-{{ keys[0] }}
+            message: '{{ trigger.event.data.name }} {{ trigger.event.data.version
+              }} mentions a security fix. It installs in the next 3:30 AM run instead
+              of waiting 2 days.'
+            title: Security fix tonight
+        note: clean = Health Check flagged nothing else (no breaking changes, no missing
+          notes). A signal without it counts as not clean.
+    - conditions:
+      - condition: trigger
+        id: tap
+      - condition: template
+        value_template: '{{ (trigger.event.data.action | default('''') | string).startswith(''SECUPD_k'')
+          }}'
+      sequence:
+      - variables:
+          wanted: '{{ trigger.event.data.action.split(''_'')[1:] }}'
+      - note: The key includes the version, so an old notification can't install a
+          newer one.
+        variables:
+          ents: '{% set ns = namespace(l=[]) %}{% for s in states.update | selectattr(''state'',
+            ''eq'', ''on'') %}{% if (''k'' ~ ((s.entity_id ~ ''@'' ~ s.attributes.latest_version)
+            | md5)[:6]) in wanted %}{% set ns.l = ns.l + [s.entity_id] %}{% endif
+            %}{% endfor %}{{ ns.l }}'
+      - if:
+        - condition: template
+          value_template: '{{ ents | count == 0 }}'
+        then:
+        - action: notify.mobile_app_zickus_mobile
+          data:
+            message: That update is already installed, or a newer version has replaced
+              it.
+            title: Nothing to install
+        - stop: Nothing to install
+      - variables:
+          custom: '{{ ents | select(''in'', integration_entities(''marketplace'')
+            + integration_entities(''hacs'')) | list }}'
+          names: '{{ ents | map(''state_attr'', ''friendly_name'') | join('', '')
+            }}'
+      - variables:
+          started: '{{ now().timestamp() }}'
+          system: '{{ ents | select(''in'', [''update.home_assistant_core_update'',
+            ''update.home_assistant_operating_system_update'']) | list }}'
+      - action: backup.create_automatic
+        continue_on_error: true
+      - wait_template: '{{ as_timestamp(states(''sensor.backup_last_successful_automatic_backup''),
+          0) >= started - 5 }}'
+        timeout: 00:05:00
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ as_timestamp(states(''sensor.backup_last_successful_automatic_backup''),
+            0) < started - 5 }}'
+        then:
+        - action: notify.mobile_app_zickus_mobile
+          data:
+            title: Not installed
+            message: The backup didn't finish, so {{ names }} wasn't installed. Check
+              Settings > System > Backups.
+        - stop: No fresh backup
+      - if:
+        - condition: template
+          value_template: '{{ system | count > 0 }}'
+        then:
+        - action: notify.mobile_app_zickus_mobile
+          data:
+            title: Installing now
+            message: Backup done. Installing {{ names }}. Home Assistant restarts
+              and is gone for a few minutes.
+      - repeat:
+          for_each: '{{ ents }}'
+          sequence:
+          - action: update.install
+            continue_on_error: true
+            target:
+              entity_id: '{{ repeat.item }}'
+      - variables:
+          failed: '{{ ents | select(''is_state'', ''on'') | list }}'
+      - action: notify.mobile_app_zickus_mobile
+        data:
+          message: '{% if failed %}Didn''t install: {{ failed | map(''state_attr'',
+            ''friendly_name'') | join('', '') }}. Check Settings > Updates.{% else
+            %}Installed {{ names }}.{{ '' Restarting Home Assistant to load it.''
+            if custom else '''' }}{% endif %}'
+          title: Update
+      - if:
+        - condition: template
+          value_template: '{{ custom | reject(''in'', failed) | list | count > 0 }}'
+        then:
+        - action: homeassistant.check_config
+          note: Stops here if the config is invalid.
+        - action: homeassistant.restart
+  max: 10
+  mode: queued

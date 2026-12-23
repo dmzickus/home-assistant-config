@@ -38,6 +38,30 @@
       "max": 100,
       "mode": "text",
       "min": 0
+    },
+    {
+      "id": "update_first_seen",
+      "name": "Update first seen",
+      "icon": "mdi:update",
+      "max": 255,
+      "min": 0,
+      "mode": "text"
+    },
+    {
+      "id": "update_waiting_since",
+      "name": "Update waiting since",
+      "icon": "mdi:timer-sand",
+      "max": 255,
+      "min": 0,
+      "mode": "text"
+    },
+    {
+      "id": "update_asked",
+      "name": "Update asked",
+      "icon": "mdi:cellphone-message",
+      "max": 255,
+      "min": 0,
+      "mode": "text"
     }
   ]
 }
